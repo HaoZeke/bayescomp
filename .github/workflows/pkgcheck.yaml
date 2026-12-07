@@ -16,8 +16,8 @@ jobs:
   pkgcheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: ropensci-review-tools/pkgcheck-action@main
+      - uses: ropensci-review-tools/pkgcheck-action@c7b1a9a3f40843251bd01c9cf4190d26d1f060a3 # main
         with:
           post-to-issue: false

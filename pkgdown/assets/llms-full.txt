@@ -1,0 +1,15 @@
+# bayescomp — Full Technical Overview
+
+- Repository: https://github.com/HaoZeke/bayescomp
+- Documentation: https://haozeke.github.io/bayescomp/
+- Language: R (with `brms`, `ggplot2`, `targets`, `pkgdown`)
+
+## Core Workflow
+
+1. **Data Preparation**: `bc_read_benchmark()`, `bc_pivot_long()`, `bc_validate()`, `bc_filter_matching()`.
+2. **Family and Prior Selection**: `bc_suggest_family()`, `bc_default_priors()`.
+3. **Model Fitting**: `bc_fit()`, `bc_fit_design()`, `bc_fit_suite()`.
+4. **Diagnostics**: `bc_check_convergence()`, `bc_loo()`, `bc_loo_compare()`, `bc_pp_check()`, `bc_dharma_check()`, `bc_report()`.
+5. **Effect Extraction & Predictions**: `bc_summarize_effects()`, `bc_effect_table()`, `bc_pairwise_contrasts()`, `bc_epred_draws()`.
+6. **Simulation & Visualization**: `bc_simulate_benchmark()`, `bc_plot_conditional()`, `bc_plot_forest()`, `bc_plot_contrasts()`, `bc_plot_cactus()`, `bc_plot_performance_profile()`, `theme_bayescomp()`.
+7. **Reproducible Pipelines**: `bc_tar_pipeline()`.

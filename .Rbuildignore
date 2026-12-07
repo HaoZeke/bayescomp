@@ -6,8 +6,6 @@
 ^_targets\.R$
 ^_targets$
 ^\.vault$
-^\.claude$
-^CLAUDE\.md$
 ^\.beads$
 ^\.pre-commit-config\.yaml$
 ^\.lintr$
@@ -22,3 +20,4 @@
 ^pkgdown$
 ^paper\.md$
 ^paper\.bib$
+^scripts$

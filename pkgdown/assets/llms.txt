@@ -1,0 +1,13 @@
+# bayescomp
+
+> Bayesian hierarchical models for benchmark comparison in R.
+
+`bayescomp` provides a complete workflow for comparing computational methods across benchmark suites using Bayesian hierarchical models (`brms`/Stan), convergence and LOO-CV diagnostics, effect summaries, power simulation, publication-quality `ggplot2` visualizations, and reproducible `targets` pipelines.
+
+## Key Links
+
+- Documentation: https://haozeke.github.io/bayescomp/
+- Reference index: https://haozeke.github.io/bayescomp/reference/index.html
+- Repository: https://github.com/HaoZeke/bayescomp
+- Full technical overview: https://haozeke.github.io/bayescomp/llms-full.txt
+- Sitemap: https://haozeke.github.io/bayescomp/sitemap.xml
