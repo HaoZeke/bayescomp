@@ -17,6 +17,7 @@ The analysis covers:
 ## Data preparation
 
 ``` r
+
 library(bayescomp)
 library(dplyr)
 #> 
@@ -30,6 +31,7 @@ library(dplyr)
 ```
 
 ``` r
+
 path <- system.file("extdata", "baker_bench.csv", package = "bayescomp")
 
 bench_raw <- bc_read_benchmark(
@@ -48,6 +50,7 @@ that hit the maximum iteration count. The `cens_value` argument flags
 any observation whose termination status matches the given string.
 
 ``` r
+
 bench_long <- bc_pivot_long(
   bench_raw,
   method_pattern = "_(CINEB|MMF)$",
@@ -65,6 +68,7 @@ difficulty of the reaction path. This column was already pivoted into
 the long data as `RMSD_Init_Final`. Verify it is present:
 
 ``` r
+
 "RMSD_Init_Final" %in% names(bench_long)
 #> [1] TRUE
 ```
@@ -80,6 +84,7 @@ The full model specification includes:
 - Right-censoring via the `censored` column
 
 ``` r
+
 fit <- bc_fit(
   bench_long,
   response         = "count",
@@ -102,6 +107,7 @@ thresholds follow current best practice: Rhat below 1.01 and bulk ESS
 above 400.
 
 ``` r
+
 conv <- bc_check_convergence(fit)
 conv$passed
 ```
@@ -115,6 +121,7 @@ If convergence fails, increase `iter` or `adapt_delta` (already set to
 0.99 by default). Inspect the problematic parameters:
 
 ``` r
+
 conv$problems
 conv$max_rhat
 conv$min_ess
@@ -126,6 +133,7 @@ Leave-one-out cross-validation via Pareto-smoothed importance sampling
 detects observations that the model struggles to predict.
 
 ``` r
+
 loo_result <- bc_loo(fit)
 ```
 
@@ -144,6 +152,7 @@ against data simulated from the fitted model. If the model is
 well-specified, simulated data should look similar to the observed data.
 
 ``` r
+
 pp <- bc_pp_check(fit)
 pp$density
 pp$grouped
@@ -164,6 +173,7 @@ If the model is well-calibrated, the LOO-PIT values follow a uniform
 distribution, and the QQ plot falls along the diagonal.
 
 ``` r
+
 bc_plot_loo_pit(fit, loo_result, y = bench_long$count)
 ```
 
@@ -178,6 +188,7 @@ The standalone PP density plot uses
 styling:
 
 ``` r
+
 bc_plot_pp(fit, ndraws = 50, type = "dens_overlay")
 ```
 
@@ -188,6 +199,7 @@ parameter captures overdispersion. Lower shape means more overdispersion
 (more variance relative to the mean).
 
 ``` r
+
 bc_plot_shape(fit)
 ```
 
@@ -199,6 +211,7 @@ structures.
 ## Effect extraction
 
 ``` r
+
 effects <- bc_summarize_effects(fit)
 print(effects)
 ```
@@ -218,6 +231,7 @@ evaluations than CI-NEB (95% CrI: \[-54.6%, -36.7%\]).
 ## Publication table
 
 ``` r
+
 bc_effect_table(fit)
 ```
 
@@ -234,6 +248,7 @@ The forest plot provides a visual summary of the percentage change with
 credible intervals. A vertical dashed line at zero marks no effect.
 
 ``` r
+
 bc_plot_forest(fit)
 ```
 
@@ -244,6 +259,7 @@ RMSD covariate, with separate curves for each method and raw data points
 overlaid.
 
 ``` r
+
 bc_plot_conditional(
   fit,
   effects      = "RMSD_Init_Final:method",
@@ -263,6 +279,7 @@ pronounced.
 You can also model wall-clock time using a Gamma family:
 
 ``` r
+
 fit_time <- bc_fit(
   bench_long,
   response  = "time",
@@ -278,11 +295,11 @@ skew, which is typical of computation times.
 
 ## Summary of diagnostics
 
-| Diagnostic                                                                                        | What it checks       | Pass criterion               |
-|---------------------------------------------------------------------------------------------------|----------------------|------------------------------|
-| [`bc_check_convergence()`](https://haozeke.github.io/bayescomp/reference/bc_check_convergence.md) | MCMC mixing          | Rhat \<= 1.01, ESS \>= 400   |
-| [`bc_loo()`](https://haozeke.github.io/bayescomp/reference/bc_loo.md)                             | Predictive accuracy  | No Pareto k \> 0.7           |
-| [`bc_pp_check()`](https://haozeke.github.io/bayescomp/reference/bc_pp_check.md)                   | Distributional fit   | Visual overlap               |
-| [`bc_plot_loo_pit()`](https://haozeke.github.io/bayescomp/reference/bc_plot_loo_pit.md)           | Calibration          | Points near diagonal         |
-| [`bc_plot_pp()`](https://haozeke.github.io/bayescomp/reference/bc_plot_pp.md)                     | Density overlap      | Simulated matches observed   |
-| [`bc_plot_shape()`](https://haozeke.github.io/bayescomp/reference/bc_plot_shape.md)               | Dispersion structure | Shape separation if expected |
+| Diagnostic | What it checks | Pass criterion |
+|----|----|----|
+| [`bc_check_convergence()`](https://haozeke.github.io/bayescomp/reference/bc_check_convergence.md) | MCMC mixing | Rhat \<= 1.01, ESS \>= 400 |
+| [`bc_loo()`](https://haozeke.github.io/bayescomp/reference/bc_loo.md) | Predictive accuracy | No Pareto k \> 0.7 |
+| [`bc_pp_check()`](https://haozeke.github.io/bayescomp/reference/bc_pp_check.md) | Distributional fit | Visual overlap |
+| [`bc_plot_loo_pit()`](https://haozeke.github.io/bayescomp/reference/bc_plot_loo_pit.md) | Calibration | Points near diagonal |
+| [`bc_plot_pp()`](https://haozeke.github.io/bayescomp/reference/bc_plot_pp.md) | Density overlap | Simulated matches observed |
+| [`bc_plot_shape()`](https://haozeke.github.io/bayescomp/reference/bc_plot_shape.md) | Dispersion structure | Shape separation if expected |

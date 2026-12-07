@@ -73,6 +73,7 @@ The package ships with data from the Baker transition-state benchmark
 (24 molecular systems, CI-NEB vs OCI-NEB). A complete analysis:
 
 ``` r
+
 library(bayescomp)
 data <- bc_read_benchmark(
   system.file("extdata", "baker_bench.csv", package = "bayescomp"),

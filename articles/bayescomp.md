@@ -19,6 +19,7 @@ Install bayescomp and make sure cmdstanr is configured (bayescomp uses
 it as the Stan backend):
 
 ``` r
+
 library(bayescomp)
 library(dplyr)
 #> 
@@ -42,6 +43,7 @@ Read it. The columns use suffixes `_CINEB` and `_MMF` (the internal
 label for OCI-NEB).
 
 ``` r
+
 path <- system.file("extdata", "baker_bench.csv", package = "bayescomp")
 
 bench_raw <- bc_read_benchmark(
@@ -76,6 +78,7 @@ reshapes the wide data so that each system-method pair becomes its own
 row.
 
 ``` r
+
 bench_long <- bc_pivot_long(
   bench_raw,
   method_pattern = "_(CINEB|MMF)$",
@@ -106,6 +109,7 @@ effects are reported relative to CI-NEB.
 You can inspect the structure to make sure it looks right:
 
 ``` r
+
 str(bench_long[, c("system_id", "method", "count", "time", "success")])
 #> tibble [48 × 5] (S3: tbl_df/tbl/data.frame)
 #>  $ system_id: Factor w/ 24 levels "01_hcn","02_hcch",..: 1 1 2 2 3 3 4 4 5 5 ...
@@ -141,6 +145,7 @@ and a random intercept per test system, accounting for the fact that
 some reactions are inherently harder than others.
 
 ``` r
+
 fit_count <- bc_fit(
   bench_long,
   response  = "count",
@@ -179,6 +184,7 @@ to interpretable quantities: a multiplicative factor and a percentage
 change on the response scale.
 
 ``` r
+
 effects <- bc_summarize_effects(fit_count)
 print(effects)
 ```
@@ -200,6 +206,7 @@ more efficient.
 For a publication-ready table:
 
 ``` r
+
 bc_effect_table(fit_count)
 ```
 
@@ -217,6 +224,7 @@ overlays the model’s predicted response on the raw data, letting you see
 how well the model captures the pattern across test systems.
 
 ``` r
+
 bc_plot_conditional(
   fit_count,
   effects      = "method",
@@ -238,6 +246,7 @@ between reactant and product), which is known to affect the difficulty
 of a NEB calculation. You can include this as a method-varying spline:
 
 ``` r
+
 fit_spline <- bc_fit(
   bench_long,
   response         = "count",
@@ -253,6 +262,7 @@ The conditional effects plot then shows predicted counts as a function
 of RMSD, coloured by method.
 
 ``` r
+
 bc_plot_conditional(
   fit_spline,
   effects      = "RMSD_Init_Final:method",
@@ -268,6 +278,7 @@ For reproducible analyses, bayescomp integrates with the targets
 package. Place the following in your `_targets.R` file:
 
 ``` r
+
 library(targets)
 library(bayescomp)
 

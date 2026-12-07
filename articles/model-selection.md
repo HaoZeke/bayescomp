@@ -17,6 +17,7 @@ analysis. This vignette covers:
 ## Setup
 
 ``` r
+
 library(bayescomp)
 library(dplyr)
 #> 
@@ -33,6 +34,7 @@ We use simulated data so that the ground truth is known. This makes it
 easier to see which modelling choices recover the true effect.
 
 ``` r
+
 set.seed(42)
 
 sim_count <- bc_simulate_benchmark(
@@ -74,6 +76,7 @@ inspects the response vector and applies the following rules:
 | Real-valued (includes negatives) | Student-t         | identity |
 
 ``` r
+
 bc_suggest_family(sim_count$count)
 #> ℹ Count data detected. Using negative binomial (log link).
 #> ℹ Gaussian models produce misleading results for count data.
@@ -101,6 +104,7 @@ Gaussian family.
 warns against this:
 
 ``` r
+
 bc_suggest_family(sim_count$count, type = "gaussian")
 #> Warning: ! Data looks like non-negative integer counts.
 #> ℹ Gaussian models produce misleading results for count data.
@@ -128,6 +132,7 @@ To make the case empirically, fit the same data with negative binomial
 and Gaussian families, then compare using LOO-CV:
 
 ``` r
+
 fit_nb <- bc_fit(
   sim_count,
   response = "count",
@@ -166,6 +171,7 @@ For low-overdispersion data (shape above 100), Poisson may suffice.
 bayescomp does not provide Poisson directly, but you can pass it:
 
 ``` r
+
 fit_pois <- bc_fit(
   sim_count,
   response = "count",
@@ -199,6 +205,7 @@ To check sensitivity, refit the model with tighter and wider priors on
 the fixed effects:
 
 ``` r
+
 library(brms)
 
 # Tighter priors (more regularization)
@@ -235,6 +242,7 @@ fit_wide <- bc_fit(
 Compare the effect estimates across prior specifications:
 
 ``` r
+
 bind_rows(
   bc_summarize_effects(fit_default) %>% mutate(prior = "default (sd=1)"),
   bc_summarize_effects(fit_tight)   %>% mutate(prior = "tight (sd=0.5)"),
@@ -261,6 +269,7 @@ more data or report the sensitivity explicitly.
 You can also compare them via LOO-CV:
 
 ``` r
+
 bc_loo_compare(
   fit_default, fit_tight, fit_wide,
   model_names = c("default", "tight", "wide")
@@ -277,6 +286,7 @@ barrier errors). These can be negative, so the log link families (NB,
 Gamma) do not apply.
 
 ``` r
+
 sim_real <- bc_simulate_benchmark(
   n_systems   = 30,
   n_methods   = 2,
@@ -300,6 +310,7 @@ head(sim_real)
 ```
 
 ``` r
+
 bc_suggest_family(sim_real$value)
 #> ℹ Real-valued data with negatives detected. Using Student-t (identity link).
 #> ℹ Student-t is robust to outliers compared to Gaussian.
@@ -319,6 +330,7 @@ the data; values near 3-5 indicate heavy tails, while values above 30
 approach Gaussian behaviour.
 
 ``` r
+
 fit_student <- bc_fit(
   sim_real,
   response = "value",
@@ -342,12 +354,12 @@ similarly, and you lose nothing by using Student-t.
 
 ## Summary of family selection guidelines
 
-| Response type              | First choice      | Alternative      | Avoid             |
-|----------------------------|-------------------|------------------|-------------------|
-| Integer counts (\>= 0)     | Negative binomial | Poisson (low OD) | Gaussian          |
-| Positive continuous (time) | Gamma             | Log-normal       | Gaussian          |
-| Binary (success/failure)   | Bernoulli         | –                | –                 |
-| Real-valued (signed)       | Student-t         | Gaussian (no OL) | Log-link families |
+| Response type | First choice | Alternative | Avoid |
+|----|----|----|----|
+| Integer counts (\>= 0) | Negative binomial | Poisson (low OD) | Gaussian |
+| Positive continuous (time) | Gamma | Log-normal | Gaussian |
+| Binary (success/failure) | Bernoulli | – | – |
+| Real-valued (signed) | Student-t | Gaussian (no OL) | Log-link families |
 
 OD = overdispersion. OL = outliers.
 

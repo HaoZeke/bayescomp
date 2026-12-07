@@ -25,6 +25,7 @@ data, it is already in long format: one row per system-method
 observation.
 
 ``` r
+
 library(bayescomp)
 library(dplyr)
 #> 
@@ -38,6 +39,7 @@ library(dplyr)
 ```
 
 ``` r
+
 path <- system.file("extdata", "idrot_bench.csv", package = "bayescomp")
 
 bench <- bc_read_benchmark(
@@ -73,6 +75,7 @@ The columns are:
 - `spin` – spin state (doublets or singlets)
 
 ``` r
+
 bench$method <- factor(
   bench$method,
   levels = c("cg_no", "cg_yes", "lbfgs_no", "lbfgs_yes")
@@ -90,6 +93,7 @@ removal), against which all other methods are compared.
 ## Validate the data
 
 ``` r
+
 bc_validate(
   bench,
   count_col  = "pes_calls",
@@ -105,6 +109,7 @@ For a first pass, you can use
 with the count response:
 
 ``` r
+
 fit_simple <- bc_fit(
   bench,
   response    = "pes_calls",
@@ -130,6 +135,7 @@ optimizer choice and rotation removal, you need
 First, create the factorial columns from the method labels:
 
 ``` r
+
 bench <- bench %>%
   mutate(
     optimizer = factor(
@@ -147,6 +153,7 @@ Now specify the interaction formula using
 [`brms::bf()`](https://paulbuerkner.com/brms/reference/brmsformula.html):
 
 ``` r
+
 library(brms)
 
 design_formula <- bf(
@@ -166,6 +173,7 @@ benefit of rotation removal depends on which optimizer you use (or vice
 versa).
 
 ``` r
+
 bc_summarize_effects(fit_design)
 ```
 
@@ -176,6 +184,7 @@ The dimer data has a hierarchical grouping structure: each molecule
 `system_id = mol_id:spin` compound key. You can model this explicitly:
 
 ``` r
+
 nested_formula <- bf(
   pes_calls ~ optimizer * rotation_removal + (1 | mol_id) + (1 | mol_id:spin)
 )
@@ -206,6 +215,7 @@ automatically:
 - Bernoulli for `success` (binary)
 
 ``` r
+
 # Ensure the success column is properly coded
 bench$success_bin <- as.integer(bench$success == "True" | bench$success == TRUE)
 
@@ -229,6 +239,7 @@ Expected output:
 Each element is a `brmsfit` object. You can extract effects from each:
 
 ``` r
+
 lapply(suite, bc_summarize_effects)
 ```
 
@@ -240,6 +251,7 @@ uses the marginaleffects package to compute all of them from a single
 fitted model.
 
 ``` r
+
 contrasts <- bc_pairwise_contrasts(suite$count, method_col = "method")
 print(contrasts)
 ```
@@ -266,19 +278,20 @@ The contrast plot is a horizontal pointrange chart with a vertical
 dashed line at zero:
 
 ``` r
+
 bc_plot_contrasts(contrasts)
 ```
 
 ## When to use bc_fit() vs bc_fit_design()
 
-| Situation                              | Function                                                                            |
-|----------------------------------------|-------------------------------------------------------------------------------------|
-| Two methods, simple comparison         | [`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md)               |
-| Two methods with spline covariate      | [`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md)               |
-| Three or more methods, no factorial    | [`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md)               |
+| Situation | Function |
+|----|----|
+| Two methods, simple comparison | [`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md) |
+| Two methods with spline covariate | [`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md) |
+| Three or more methods, no factorial | [`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md) |
 | Factorial design (optimizer x setting) | [`bc_fit_design()`](https://haozeke.github.io/bayescomp/reference/bc_fit_design.md) |
-| Custom random effects structure        | [`bc_fit_design()`](https://haozeke.github.io/bayescomp/reference/bc_fit_design.md) |
-| Interaction terms                      | [`bc_fit_design()`](https://haozeke.github.io/bayescomp/reference/bc_fit_design.md) |
+| Custom random effects structure | [`bc_fit_design()`](https://haozeke.github.io/bayescomp/reference/bc_fit_design.md) |
+| Interaction terms | [`bc_fit_design()`](https://haozeke.github.io/bayescomp/reference/bc_fit_design.md) |
 
 [`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md)
 constructs the formula for you from column names.

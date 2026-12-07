@@ -12,6 +12,7 @@ and provides publication-quality diagnostics and effect summaries.
 ## Installation
 
 ``` r
+
 # install.packages("remotes")
 remotes::install_github("HaoZeke/bayescomp")
 ```
@@ -22,6 +23,7 @@ installation for model fitting.
 ## Quick example
 
 ``` r
+
 library(bayescomp)
 
 # Simulate benchmark data (20 systems, 2 methods)
