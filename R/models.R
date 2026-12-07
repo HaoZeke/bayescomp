@@ -106,7 +106,10 @@ bc_fit <- function(data,
   }
 
   if (model_shape && family$family != "negbinomial") {
-    cli::cli_warn("{.arg model_shape} is only supported for negative binomial. Ignoring.")
+    cli::cli_warn(paste0(
+      "{.arg model_shape} is only supported for negative binomial. ",
+      "Ignoring."
+    ))
     model_shape <- FALSE
   }
 
@@ -116,8 +119,10 @@ bc_fit <- function(data,
     rhs_terms <- c(rhs_terms, covariates)
   }
   if (!is.null(spline_by_method)) {
-    rhs_terms <- c(rhs_terms,
-                    sprintf("s(%s, by = %s, k = 3)", spline_by_method, method_col))
+    rhs_terms <- c(
+      rhs_terms,
+      sprintf("s(%s, by = %s, k = 3)", spline_by_method, method_col)
+    )
   }
   rhs_terms <- c(rhs_terms, sprintf("(1 | %s)", system_col))
   rhs <- paste(rhs_terms, collapse = " + ")
@@ -144,7 +149,10 @@ bc_fit <- function(data,
                                 has_spline = !is.null(spline_by_method))
   }
 
-  cli::cli_inform("Fitting {family$family} model with {chains} chains x {iter} iterations...")
+  cli::cli_inform(paste0(
+    "Fitting {family$family} model with ",
+    "{chains} chains x {iter} iterations..."
+  ))
 
   model <- brms::brm(
     formula = formula,
@@ -223,7 +231,10 @@ bc_fit_design <- function(data,
   }
 
   if (!inherits(formula, "brmsformula")) {
-    cli::cli_abort("{.arg formula} must be a brms formula (from {.fn brms::bf}).")
+    cli::cli_abort(paste0(
+      "{.arg formula} must be a brms formula ",
+      "(from {.fn brms::bf})."
+    ))
   }
 
   # Extract response variable name for family auto-detection
@@ -232,7 +243,10 @@ bc_fit_design <- function(data,
   if (is.null(family) && resp_var %in% names(data)) {
     family <- bc_suggest_family(data[[resp_var]])
   } else if (is.null(family)) {
-    cli::cli_abort("Cannot auto-detect family: response {.val {resp_var}} not found in data.")
+    cli::cli_abort(paste0(
+      "Cannot auto-detect family: response {.val {resp_var}} ",
+      "not found in data."
+    ))
   }
 
   # Append censoring to formula if requested
@@ -250,7 +264,10 @@ bc_fit_design <- function(data,
     prior <- bc_default_priors(family)
   }
 
-  cli::cli_inform("Fitting {family$family} model with {chains} chains x {iter} iterations...")
+  cli::cli_inform(paste0(
+    "Fitting {family$family} model with ",
+    "{chains} chains x {iter} iterations..."
+  ))
 
   model <- brms::brm(
     formula = formula,
@@ -291,7 +308,10 @@ bc_fit_design <- function(data,
     shape_cols <- setdiff(shape_cols, "b_shape_Intercept")
 
     ref_shape <- exp(stats::median(shape_int))
-    cli::cli_inform("Shape (reference): {.val {round(ref_shape, 1)}} (median on response scale)")
+    cli::cli_inform(paste0(
+      "Shape (reference): {.val {round(ref_shape, 1)}} ",
+      "(median on response scale)"
+    ))
 
     for (col in shape_cols) {
       method_name <- sub("^b_shape_method|^b_shape_Method", "", col)
@@ -299,7 +319,10 @@ bc_fit_design <- function(data,
       med <- stats::median(vals)
       lo <- stats::quantile(vals, 0.025)
       hi <- stats::quantile(vals, 0.975)
-      cli::cli_inform("Shape ({method_name}): {.val {round(med, 1)}} [{round(lo, 1)}, {round(hi, 1)}]")
+      cli::cli_inform(paste0(
+        "Shape ({method_name}): {.val {round(med, 1)}} ",
+        "[{round(lo, 1)}, {round(hi, 1)}]"
+      ))
     }
   } else {
     # Single shape
@@ -318,7 +341,10 @@ bc_fit_design <- function(data,
       }
 
       cli::cli_inform(c(
-        "i" = "NB shape: {.val {round(med, 1)}} [{round(lo, 1)}, {round(hi, 1)}] -- {disp_msg}"
+        "i" = paste0(
+          "NB shape: {.val {round(med, 1)}} ",
+          "[{round(lo, 1)}, {round(hi, 1)}] -- {disp_msg}"
+        )
       ))
     }
   }
@@ -359,8 +385,10 @@ bc_fit_suite <- function(data,
   responses <- list(
     count = list(col = count_col, family = brms::negbinomial(link = "log"),
                  shape = TRUE),
-    time = list(col = time_col, family = brms::brmsfamily("Gamma", link = "log"),
-                shape = FALSE),
+    time = list(
+      col = time_col, family = brms::brmsfamily("Gamma", link = "log"),
+      shape = FALSE
+    ),
     success = list(col = success_col, family = brms::bernoulli(link = "logit"),
                    shape = FALSE)
   )

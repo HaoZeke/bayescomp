@@ -20,7 +20,7 @@ A ggplot object.
 Forest plot of method effects
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 bc_plot_forest(model)
 }

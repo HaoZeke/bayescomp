@@ -19,7 +19,7 @@ A ggplot object.
 Horizontal pointrange plot of all pairwise contrasts with a zero-line.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 contrasts <- bc_pairwise_contrasts(model)
 bc_plot_contrasts(contrasts)

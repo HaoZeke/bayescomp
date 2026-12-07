@@ -37,7 +37,7 @@ Fits separate models for count, time, and/or success responses on the
 same benchmark data. Only fits models for responses that exist in the data.
 }
 \examples{
-\dontrun{
+\donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
 models <- bc_fit_suite(data, count_col = "count",
   time_col = NULL, success_col = NULL)

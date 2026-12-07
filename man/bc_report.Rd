@@ -25,7 +25,7 @@ a fitted benchmark model. Designed to be copy-pasted into a paper
 draft or shared with collaborators.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 bc_report(model)
 }

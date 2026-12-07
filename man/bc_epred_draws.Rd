@@ -26,7 +26,7 @@ Computes or loads cached posterior expected predictions using
 RDS file for fast reloading.
 }
 \examples{
-\dontrun{
+\donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
 model <- bc_fit(data, response = "count")
 draws <- bc_epred_draws(model, newdata = data)

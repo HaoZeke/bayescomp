@@ -1,7 +1,8 @@
 #' @srrstats {BS6.3} theme_bayescomp and scale_*_bayescomp for visualization
 #' @srrstats {RE6.1} brmsfit dispatches to brms::plot.brmsfit().
 #' @srrstats {G1.4} All 42 exports have complete roxygen2 documentation.
-#' @srrstats {G1.4a} Internal functions documented with keywords internal or noRd.
+#' @srrstats {G1.4a} Internal functions documented with keywords internal
+#'   or noRd.
 #' bayescomp color palettes
 #'
 #' Named color palettes for benchmark comparison plots. The `bayescomp`
@@ -105,7 +106,9 @@ theme_bayescomp <- function(base_size = 14, base_family = "sans") {
       requireNamespace("showtext", quietly = TRUE)) {
     if (!"Atkinson Hyperlegible" %in% sysfonts::font_families()) {
       tryCatch({
-        sysfonts::font_add_google("Atkinson Hyperlegible", "Atkinson Hyperlegible")
+        sysfonts::font_add_google(
+          "Atkinson Hyperlegible", "Atkinson Hyperlegible"
+        )
         showtext::showtext_auto()
         base_family <- "Atkinson Hyperlegible"
       }, error = function(e) NULL)
@@ -122,14 +125,17 @@ theme_bayescomp <- function(base_size = 14, base_family = "sans") {
 
   base_theme +
     ggplot2::theme(
-      plot.title = ggplot2::element_text(face = "bold", size = ggplot2::rel(1.2),
-                                         hjust = 0.5),
+      plot.title = ggplot2::element_text(
+        face = "bold", size = ggplot2::rel(1.2), hjust = 0.5
+      ),
       text = ggplot2::element_text(),
       panel.background = ggplot2::element_rect(colour = NA, fill = "#FFFFFF"),
       plot.background = ggplot2::element_rect(colour = NA, fill = "#FFFFFF"),
       panel.border = ggplot2::element_rect(colour = "black", fill = NA,
                                             linewidth = 0.8),
-      axis.title = ggplot2::element_text(face = "bold", size = ggplot2::rel(1.0)),
+      axis.title = ggplot2::element_text(
+        face = "bold", size = ggplot2::rel(1.0)
+      ),
       axis.title.y = ggplot2::element_text(angle = 90, vjust = 2),
       axis.title.x = ggplot2::element_text(vjust = -0.2),
       axis.text = ggplot2::element_text(size = ggplot2::rel(0.9)),
@@ -140,7 +146,9 @@ theme_bayescomp <- function(base_size = 14, base_family = "sans") {
       legend.key = ggplot2::element_rect(colour = NA, fill = "#FFFFFF"),
       legend.position = "right",
       legend.title = ggplot2::element_text(face = "italic"),
-      strip.background = ggplot2::element_rect(colour = "#FFFFFF", fill = "#FFFFFF"),
+      strip.background = ggplot2::element_rect(
+        colour = "#FFFFFF", fill = "#FFFFFF"
+      ),
       strip.text = ggplot2::element_text(face = "bold")
     )
 }

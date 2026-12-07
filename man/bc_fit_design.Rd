@@ -50,7 +50,7 @@ custom random effects. Use when \code{\link[=bc_fit]{bc_fit()}} is too restricti
 \code{algorithm * rotation_removal} interactions or \code{(1 | mol_id:spin)}).
 }
 \examples{
-\dontrun{
+\donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
 formula <- brms::bf(count ~ method + (1 | system_id))
 model <- bc_fit_design(data, formula = formula)

@@ -29,8 +29,10 @@
 #' @param system_col Name of the system/test-problem column.
 #' @param count_col Name or prefix of count column(s) (e.g., `"Calls"`).
 #' @param time_col Name or prefix of time column(s) (optional).
-#' @param success_col Name or prefix of success/termination column(s) (optional).
-#' @return A tibble. For wide format, columns are standardized but not yet pivoted.
+#' @param success_col Name or prefix of success/termination column(s)
+#'   (optional).
+#' @return A tibble. For wide format, columns are standardized but not yet
+#'   pivoted.
 #' @examples
 #' \dontrun{
 #' raw <- bc_read_benchmark("benchmark.csv", format = "wide",
@@ -241,12 +243,18 @@ bc_filter_matching <- function(data,
 
   if (n_after == 0) {
     cli::cli_warn(c(
-      "!" = "All {n_before} systems filtered out. No systems have {.val {compare_col}} agreement within tol={tol}.",
+      "!" = paste0(
+        "All {n_before} systems filtered out. No systems have ",
+        "{.val {compare_col}} agreement within tol={tol}."
+      ),
       "i" = "Consider increasing {.arg tol} or checking data quality."
     ))
   } else {
     cli::cli_inform(c(
-      "i" = "Kept {n_after}/{n_before} systems where {.val {compare_col}} agrees within tol={tol}."
+      "i" = paste0(
+        "Kept {n_after}/{n_before} systems where ",
+        "{.val {compare_col}} agrees within tol={tol}."
+      )
     ))
   }
 
@@ -306,32 +314,48 @@ bc_validate <- function(data,
   }
 
   if (!is.numeric(data[[count_col]])) {
-    cli::cli_abort("{.val {count_col}} must be numeric, got {.cls {class(data[[count_col]])}}")
+    cli::cli_abort(paste0(
+      "{.val {count_col}} must be numeric, got ",
+      "{.cls {class(data[[count_col]])}}"
+    ))
   }
 
   # Check for NaN, Inf, NA in required numeric columns only
   # (not all numeric columns -- pivoted data may have NAs in unused columns)
   check_cols <- count_col
-  if (require_time && "time" %in% names(data)) check_cols <- c(check_cols, "time")
+  if (require_time && "time" %in% names(data)) {
+    check_cols <- c(check_cols, "time")
+  }
   for (col in check_cols) {
     n_nan <- sum(is.nan(data[[col]]))
     if (n_nan > 0) {
-      cli::cli_abort("{n_nan} NaN value{?s} found in {.val {col}}. Remove or impute before fitting.")
+      cli::cli_abort(paste0(
+        "{n_nan} NaN value{?s} found in {.val {col}}. ",
+        "Remove or impute before fitting."
+      ))
     }
     n_inf <- sum(is.infinite(data[[col]]))
     if (n_inf > 0) {
-      cli::cli_abort("{n_inf} Inf value{?s} found in {.val {col}}. Remove or replace before fitting.")
+      cli::cli_abort(paste0(
+        "{n_inf} Inf value{?s} found in {.val {col}}. ",
+        "Remove or replace before fitting."
+      ))
     }
     n_na <- sum(is.na(data[[col]]))
     if (n_na > 0) {
-      cli::cli_abort("{n_na} NA value{?s} found in {.val {col}}. Remove or impute before fitting.")
+      cli::cli_abort(paste0(
+        "{n_na} NA value{?s} found in {.val {col}}. ",
+        "Remove or impute before fitting."
+      ))
     }
   }
 
   if (!allow_negative && any(data[[count_col]] < 0, na.rm = TRUE)) {
-    cli::cli_abort(
-      "{.val {count_col}} contains negative values. Use {.code allow_negative = TRUE} for real-valued responses (energy errors, etc.)."
-    )
+    cli::cli_abort(paste0(
+      "{.val {count_col}} contains negative values. Use ",
+      "{.code allow_negative = TRUE} for real-valued responses ",
+      "(energy errors, etc.)."
+    ))
   }
 
   n_methods <- nlevels(data[[method_col]])

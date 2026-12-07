@@ -84,7 +84,10 @@ bc_suggest_family <- function(y, type = c("auto", "count", "time", "success",
     success = brms::bernoulli(link = "logit"),
     real = {
       cli::cli_inform(c(
-        "i" = "Real-valued data with negatives detected. Using Student-t (identity link).",
+        "i" = paste0(
+          "Real-valued data with negatives detected. ",
+          "Using Student-t (identity link)."
+        ),
         "i" = "Student-t is robust to outliers compared to Gaussian."
       ))
       brms::student(link = "identity")
@@ -128,10 +131,16 @@ bc_default_priors <- function(family = brms::negbinomial(),
 
   if (family_name == "negbinomial") {
     if (has_shape_submodel) {
-      priors <- c(priors, brms::prior(normal(0, 0.5), class = "b", dpar = "shape"))
+      priors <- c(
+        priors,
+        brms::prior(normal(0, 0.5), class = "b", dpar = "shape")
+      )
     }
   } else if (family_name == "Gamma" || family_name == "gamma") {
-    priors <- c(priors, brms::prior_string("gamma(0.01, 0.01)", class = "shape"))
+    priors <- c(
+      priors,
+      brms::prior_string("gamma(0.01, 0.01)", class = "shape")
+    )
   } else if (family_name == "student") {
     priors <- c(priors, brms::prior_string("gamma(2, 0.1)", class = "nu"))
   }

@@ -20,7 +20,7 @@ A ggplot object.
 Posterior predictive check plot
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 bc_plot_pp(model)
 }

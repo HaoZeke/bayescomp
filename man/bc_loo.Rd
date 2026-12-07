@@ -20,7 +20,7 @@ Calls the brms LOO method with Pareto-k diagnostic reporting. Optionally
 refits for observations with high Pareto-k values.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 loo_result <- bc_loo(model)
 }

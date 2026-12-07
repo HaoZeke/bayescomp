@@ -21,7 +21,7 @@ Compares two or more fitted models using approximate leave-one-out
 cross-validation via \code{\link[loo:loo_compare]{loo::loo_compare()}}.
 }
 \examples{
-\dontrun{
+\donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
 m1 <- bc_fit(data, response = "count")
 m2 <- bc_fit(data, response = "count", model_shape = TRUE)
