@@ -1,0 +1,25 @@
+{
+  "projectTitle": "bayescomp",
+  "description": "R package for Bayesian model comparison, hypothesis testing, and Bayes-factor workflows.",
+  "folders": [
+    "R",
+    "man",
+    "vignettes",
+    "docs"
+  ],
+  "excludeFolders": [
+    ".git",
+    ".pixi",
+    "tests",
+    "renv",
+    "_pkgdown"
+  ],
+  "excludeFiles": [
+    "pixi.lock",
+    "renv.lock"
+  ],
+  "rules": [
+    "Use exported R functions documented under man/ and vignettes/.",
+    "Verify R CMD check and pkgdown documentation parity when modifying public signatures."
+  ]
+}
