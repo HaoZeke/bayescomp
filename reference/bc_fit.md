@@ -137,8 +137,15 @@ A `brmsfit` object.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+# \donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
 model <- bc_fit(data, response = "count")
-} # }
+#> cmdstanr not found, falling back to rstan backend.
+#> ℹ Count data detected. Using negative binomial (log link).
+#> ℹ Gaussian models produce misleading results for count data.
+#> ℹ Variance = 50718.7, mean = 425.
+#> Fitting negbinomial model with 4 chains x 4000 iterations...
+#> Compiling Stan program...
+#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
+# }
 ```

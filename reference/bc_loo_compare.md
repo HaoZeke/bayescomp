@@ -29,10 +29,25 @@ A tibble with columns: model, elpd_diff, se_diff.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+# \donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
 m1 <- bc_fit(data, response = "count")
+#> cmdstanr not found, falling back to rstan backend.
+#> ℹ Count data detected. Using negative binomial (log link).
+#> ℹ Gaussian models produce misleading results for count data.
+#> ℹ Variance = 50718.7, mean = 425.
+#> Fitting negbinomial model with 4 chains x 4000 iterations...
+#> Compiling Stan program...
+#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 m2 <- bc_fit(data, response = "count", model_shape = TRUE)
+#> cmdstanr not found, falling back to rstan backend.
+#> ℹ Count data detected. Using negative binomial (log link).
+#> ℹ Gaussian models produce misleading results for count data.
+#> ℹ Variance = 50718.7, mean = 425.
+#> Fitting negbinomial model with 4 chains x 4000 iterations...
+#> Compiling Stan program...
+#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 bc_loo_compare(m1, m2, model_names = c("fixed_shape", "varying_shape"))
-} # }
+#> Error: object 'm1' not found
+# }
 ```

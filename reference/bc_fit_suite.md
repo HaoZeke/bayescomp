@@ -51,9 +51,14 @@ A named list of `brmsfit` objects.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
+# \donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
 models <- bc_fit_suite(data, count_col = "count",
   time_col = NULL, success_col = NULL)
-} # }
+#> Fitting count model...
+#> cmdstanr not found, falling back to rstan backend.
+#> Fitting negbinomial model with 4 chains x 4000 iterations...
+#> Compiling Stan program...
+#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
+# }
 ```
