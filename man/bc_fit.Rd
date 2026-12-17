@@ -88,7 +88,7 @@ names and optional covariates, selects the family if not provided, and
 uses weakly informative priors by default.
 }
 \examples{
-\dontrun{
+\donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
 model <- bc_fit(data, response = "count")
 }

@@ -57,7 +57,7 @@ leaving no observed data in the high-effort regime (see Goswami 2025,
 arXiv:2510.21368, Section 6.4.1).
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 bc_plot_conditional(model, effects = "method")
 }

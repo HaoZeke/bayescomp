@@ -22,7 +22,7 @@ Extracts posterior draws for the method effect and transforms them to
 the response scale (multiplicative factor and percentage change).
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 bc_summarize_effects(model)
 }

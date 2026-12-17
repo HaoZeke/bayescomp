@@ -58,7 +58,12 @@ bc_check_convergence <- function(model, max_rhat = 1.01, min_ess = 400) {
 
   passed <- length(problems) == 0
   if (passed) {
-    cli::cli_inform(c("v" = "All convergence diagnostics passed (Rhat <= {max_rhat}, ESS >= {min_ess})."))
+    cli::cli_inform(c(
+      "v" = paste0(
+        "All convergence diagnostics passed ",
+        "(Rhat <= {max_rhat}, ESS >= {min_ess})."
+      )
+    ))
   } else {
     cli::cli_warn(c("!" = "Convergence issues detected:", problems))
   }
@@ -101,8 +106,14 @@ bc_loo <- function(model, reloo = TRUE) {
   n_marginal <- sum(pk > 0.5 & pk <= 0.7, na.rm = TRUE)
 
   cli::cli_inform(c(
-    "i" = "LOO-CV: elpd = {round(loo_result$estimates['elpd_loo', 'Estimate'], 1)}",
-    "i" = "Pareto k: {n_ok} good (k <= 0.5), {n_marginal} marginal, {n_bad} bad (k > 0.7)"
+    "i" = paste0(
+      "LOO-CV: elpd = ",
+      "{round(loo_result$estimates['elpd_loo', 'Estimate'], 1)}"
+    ),
+    "i" = paste0(
+      "Pareto k: {n_ok} good (k <= 0.5), ",
+      "{n_marginal} marginal, {n_bad} bad (k > 0.7)"
+    )
   ))
 
   loo_result
@@ -163,12 +174,16 @@ bc_loo_compare <- function(..., model_names = NULL) {
   models <- list(...)
 
   # Handle named list input
-  if (length(models) == 1 && is.list(models[[1]]) && !inherits(models[[1]], "brmsfit")) {
+  if (length(models) == 1 && is.list(models[[1]]) &&
+      !inherits(models[[1]], "brmsfit")) {
     models <- models[[1]]
   }
 
   if (length(models) < 2) {
-    cli::cli_abort("Need at least 2 models for comparison, got {length(models)}.")
+    cli::cli_abort(paste0(
+      "Need at least 2 models for comparison, ",
+      "got {length(models)}."
+    ))
   }
 
   for (i in seq_along(models)) {

@@ -21,7 +21,7 @@ For negative binomial models with a shape submodel, plots the posterior
 density of the shape parameter for each method level.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count",
   model_shape = TRUE)
 bc_plot_shape(model)

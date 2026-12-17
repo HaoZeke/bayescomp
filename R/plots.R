@@ -57,7 +57,9 @@ bc_plot_conditional <- function(model,
 
   if (is.null(colors)) {
     methods <- levels(plot_data$method %||% plot_data$Method)
-    if (is.null(methods)) methods <- unique(plot_data$method %||% plot_data$Method)
+    if (is.null(methods)) {
+      methods <- unique(plot_data$method %||% plot_data$Method)
+    }
     n <- length(methods)
     colors <- stats::setNames(unname(bc_colors_discrete[seq_len(n)]), methods)
   }
@@ -91,7 +93,10 @@ bc_plot_conditional <- function(model,
   # Extrapolation/interpolation distinction
   if (show_extrapolation && !is.null(data) && !is.null(covariate_col)) {
     if (!covariate_col %in% names(data)) {
-      cli::cli_warn("Covariate {.val {covariate_col}} not found in data. Skipping extrapolation markers.")
+      cli::cli_warn(paste0(
+        "Covariate {.val {covariate_col}} not found in data. ",
+        "Skipping extrapolation markers."
+      ))
     } else {
       # Find max observed covariate per method
       methods_in_data <- unique(data[[method_col]])
@@ -103,14 +108,18 @@ bc_plot_conditional <- function(model,
       # Add vertical dashed lines at max observed values
       for (i in seq_along(max_obs)) {
         m <- names(max_obs)[i]
-        col <- if (!is.null(colors) && m %in% names(colors)) colors[[m]] else "grey40"
+        col <- if (!is.null(colors) && m %in% names(colors)) {
+          colors[[m]]
+        } else {
+          "grey40"
+        }
         p <- p + ggplot2::geom_vline(
           xintercept = max_obs[[i]], linetype = "dashed",
           color = col, linewidth = 0.5, alpha = 0.6
         )
       }
 
-      # Split prediction lines into solid (interpolation) and dashed (extrapolation)
+      # Split prediction lines into solid (interp) and dashed (extrap)
       x_var <- names(plot_data)[1]
       for (m in methods_in_data) {
         if (m %in% names(max_obs)) {
@@ -329,7 +338,10 @@ bc_plot_forest <- function(model, method_col = "method", colors = NULL) {
 #' @export
 bc_plot_contrasts <- function(contrasts, colors = NULL) {
   if (!all(c("contrast", "estimate", "lower", "upper") %in% names(contrasts))) {
-    cli::cli_abort("{.arg contrasts} must have columns: contrast, estimate, lower, upper.")
+    cli::cli_abort(paste0(
+      "{.arg contrasts} must have columns: ",
+      "contrast, estimate, lower, upper."
+    ))
   }
 
   if (is.null(colors)) {
@@ -471,9 +483,10 @@ bc_dharma_check <- function(model, n_sim = 250) {
     cli::cli_abort("{.arg model} must be a brmsfit object.")
   }
   if (!requireNamespace("DHARMa", quietly = TRUE)) {
-    cli::cli_abort(
-      "Package {.pkg DHARMa} is required for residual diagnostics. Install with {.code install.packages(\"DHARMa\")}."
-    )
+    cli::cli_abort(paste0(
+      "Package {.pkg DHARMa} is required for residual diagnostics. ",
+      "Install with {.code install.packages(\"DHARMa\")}."
+    ))
   }
 
   # Simulate from the posterior predictive
@@ -608,7 +621,8 @@ bc_plot_performance_profile <- function(data,
   # Compute ratios
   data_with_ratio <- merge(data, best,
                             by.x = system_col, by.y = "system")
-  data_with_ratio$ratio <- data_with_ratio[[response]] / data_with_ratio$best_cost
+  data_with_ratio$ratio <-
+    data_with_ratio[[response]] / data_with_ratio$best_cost
 
   # Build profile per method
   profiles <- lapply(methods, function(m) {
@@ -677,7 +691,10 @@ bc_plot_dumbbell <- function(data,
   methods <- levels(data[[method_col]])
   if (is.null(methods)) methods <- unique(data[[method_col]])
   if (length(methods) != 2) {
-    cli::cli_abort("Dumbbell plot requires exactly 2 methods, got {length(methods)}.")
+    cli::cli_abort(paste0(
+      "Dumbbell plot requires exactly 2 methods, ",
+      "got {length(methods)}."
+    ))
   }
 
   if (is.null(colors)) {
@@ -699,7 +716,8 @@ bc_plot_dumbbell <- function(data,
     wide[[methods[2]]] <- pmin(wide[[methods[2]]], cap_value)
   }
 
-  wide$ratio <- wide[[methods[1]]] / pmax(wide[[methods[2]]], .Machine$double.eps)
+  wide$ratio <-
+    wide[[methods[1]]] / pmax(wide[[methods[2]]], .Machine$double.eps)
 
   # Sort by reference method cost
   wide <- wide[order(wide[[methods[1]]]), ]
@@ -849,7 +867,8 @@ bc_plot_method_diff <- function(data,
   )
 
   if (as_ratio) {
-    wide$diff <- wide[[methods[1]]] / pmax(wide[[methods[2]]], .Machine$double.eps)
+    wide$diff <-
+      wide[[methods[1]]] / pmax(wide[[methods[2]]], .Machine$double.eps)
     ylab <- sprintf("Ratio (%s / %s)", methods[1], methods[2])
     ref_line <- 1
   } else {

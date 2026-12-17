@@ -29,7 +29,7 @@ Examines Rhat and effective sample size (ESS) for all parameters and
 returns a structured summary with pass/fail flags.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 bc_check_convergence(model)
 }

@@ -21,7 +21,7 @@ Generates a LOO-PIT (Probability Integral Transform) QQ plot for
 assessing model calibration.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 loo_result <- bc_loo(model)
 bc_plot_loo_pit(model, loo_result, y = model$data$count)

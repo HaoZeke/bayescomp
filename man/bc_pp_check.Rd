@@ -21,7 +21,7 @@ Generates a set of posterior predictive check plots for visual model
 assessment.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 plots <- bc_pp_check(model)
 }

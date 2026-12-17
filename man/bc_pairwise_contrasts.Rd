@@ -21,7 +21,7 @@ Computes all pairwise comparisons between method levels using posterior
 draws. Requires the \code{marginaleffects} package.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 bc_pairwise_contrasts(model)
 }

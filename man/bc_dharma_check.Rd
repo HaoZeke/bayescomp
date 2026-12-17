@@ -21,7 +21,7 @@ Checks for uniformity (QQ plot), overdispersion, and outliers.
 Requires the \code{DHARMa} package.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 bc_dharma_check(model)
 }

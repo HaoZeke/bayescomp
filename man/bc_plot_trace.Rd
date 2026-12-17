@@ -21,7 +21,7 @@ and convergence. Wraps \code{\link[bayesplot:MCMC-traces]{bayesplot::mcmc_trace(
 theme.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 bc_plot_trace(model)
 }

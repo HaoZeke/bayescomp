@@ -20,7 +20,7 @@ manuscripts. Percentage changes are formatted with \verb{\%} signs and
 credible intervals are in brackets.
 }
 \examples{
-\dontrun{
+\donttest{
 model <- bc_fit(bc_simulate_benchmark(), response = "count")
 bc_effect_table(model)
 }

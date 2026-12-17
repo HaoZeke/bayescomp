@@ -115,7 +115,9 @@ bc_summarize_effects <- function(model, width = 0.95) {
   }
 
   out <- dplyr::bind_rows(results)
-  out$formatted <- sprintf("%.2f [%.2f, %.2f]", out$median, out$lower, out$upper)
+  out$formatted <- sprintf(
+    "%.2f [%.2f, %.2f]", out$median, out$lower, out$upper
+  )
 
   out
 }
@@ -175,9 +177,10 @@ bc_pairwise_contrasts <- function(model, method_col = "method", width = 0.95) {
     cli::cli_abort("{.arg model} must be a brmsfit object.")
   }
   if (!requireNamespace("marginaleffects", quietly = TRUE)) {
-    cli::cli_abort(
-      "Package {.pkg marginaleffects} is required for pairwise contrasts. Install with {.code install.packages(\"marginaleffects\")}."
-    )
+    cli::cli_abort(paste0(
+      "Package {.pkg marginaleffects} is required for pairwise contrasts. ",
+      "Install with {.code install.packages(\"marginaleffects\")}."
+    ))
   }
 
   comp <- marginaleffects::avg_comparisons(
