@@ -82,28 +82,22 @@ bc_fit <- function(data,
     }
   }
 
-  # Determine if negatives should be allowed based on family
-  allow_neg <- FALSE
-  if (!is.null(family) && family$family %in% c("student", "gaussian")) {
-    allow_neg <- TRUE
+  # Family first: signed data must be allowed to select Student-t / Gaussian.
+  if (!response %in% names(data)) {
+    cli::cli_abort("Response column {.val {response}} not found in data.")
   }
-  bc_validate(data, count_col = response, method_col = method_col,
-              system_col = system_col, allow_negative = allow_neg)
-
-  # Validate censoring column if provided
-  if (!is.null(cens_col)) {
-    if (!cens_col %in% names(data)) {
-      cli::cli_abort("Censoring column {.val {cens_col}} not found in data.")
-    }
-    if (!all(data[[cens_col]] %in% c(0L, 1L))) {
-      cli::cli_abort("Censoring column {.val {cens_col}} must be binary (0/1).")
-    }
-  }
-
-  # Auto-detect family
   if (is.null(family)) {
     family <- bc_suggest_family(data[[response]])
   }
+  allow_neg <- isTRUE(family$family %in% c("student", "gaussian"))
+  data <- bc_validate(
+    data,
+    count_col = response,
+    method_col = method_col,
+    system_col = system_col,
+    allow_negative = allow_neg
+  )
+  data <- .bc_check_cens(data, cens_col)
 
   if (model_shape && family$family != "negbinomial") {
     cli::cli_warn(paste0(
@@ -249,15 +243,37 @@ bc_fit_design <- function(data,
     ))
   }
 
-  # Append censoring to formula if requested
-  if (!is.null(cens_col)) {
-    if (!cens_col %in% names(data)) {
-      cli::cli_abort("Censoring column {.val {cens_col}} not found in data.")
+  allow_neg <- isTRUE(family$family %in% c("student", "gaussian"))
+  if (resp_var %in% names(data)) {
+    y <- data[[resp_var]]
+    if (is.logical(y)) {
+      y <- as.integer(y)
+      data[[resp_var]] <- y
     }
-    # Modify the response term to include censoring
-    orig_resp <- deparse(formula$formula[[2]])
-    new_resp <- paste0(orig_resp, " | cens(", cens_col, ")")
-    formula$formula[[2]] <- str2lang(new_resp)
+    if (is.numeric(y)) {
+      if (any(is.nan(y))) cli::cli_abort("NaN in {.val {resp_var}}.")
+      if (any(is.infinite(y))) cli::cli_abort("Inf in {.val {resp_var}}.")
+      if (anyNA(y)) cli::cli_abort("NA in {.val {resp_var}}.")
+      if (!allow_neg && any(y < 0)) {
+        cli::cli_abort("{.val {resp_var}} contains negative values.")
+      }
+    }
+  }
+
+  # Append censoring to formula if requested
+  data <- .bc_check_cens(data, cens_col)
+  if (!is.null(cens_col)) {
+    orig_resp <- paste(deparse(formula$formula[[2]], width.cutoff = 500L),
+                       collapse = " ")
+    if (grepl("|", orig_resp, fixed = TRUE)) {
+      cli::cli_abort(paste0(
+        "Formula already has an addition term. ",
+        "Put {.code cens()} in the formula instead of {.arg cens_col}."
+      ))
+    }
+    formula$formula[[2]] <- str2lang(
+      paste0(orig_resp, " | cens(", cens_col, ")")
+    )
   }
 
   if (is.null(prior)) {
@@ -293,6 +309,28 @@ bc_fit_design <- function(data,
   model
 }
 
+.bc_check_cens <- function(data, cens_col) {
+  if (is.null(cens_col)) return(data)
+  if (length(cens_col) != 1L || !is.character(cens_col) || is.na(cens_col) ||
+      !grepl("^[A-Za-z.][A-Za-z0-9._]*$", cens_col)) {
+    cli::cli_abort("{.arg cens_col} must be a single syntactic name.")
+  }
+  if (!cens_col %in% names(data)) {
+    cli::cli_abort("Censoring column {.val {cens_col}} not found in data.")
+  }
+  vals <- data[[cens_col]]
+  if (is.logical(vals)) {
+    vals <- as.integer(vals)
+    data[[cens_col]] <- vals
+  }
+  if (anyNA(vals) || !all(vals %in% c(0, 1))) {
+    cli::cli_abort(
+      "Censoring column {.val {cens_col}} must be binary 0/1 with no missing values."
+    )
+  }
+  data
+}
+
 # Internal: report shape parameter for negbinomial models
 .report_shape <- function(model, model_shape = FALSE) {
   if (!inherits(model, "brmsfit")) return(invisible(NULL))
@@ -304,6 +342,7 @@ bc_fit_design <- function(data,
   if (model_shape) {
     # Shape submodel: report per-method
     shape_int <- draws[["b_shape_Intercept"]]
+    if (is.null(shape_int)) return(invisible(NULL))
     shape_cols <- grep("^b_shape_", names(draws), value = TRUE)
     shape_cols <- setdiff(shape_cols, "b_shape_Intercept")
 

@@ -4,12 +4,14 @@
 \alias{bc_summarize_effects}
 \title{Summarize treatment effects on the response scale}
 \usage{
-bc_summarize_effects(model, width = 0.95)
+bc_summarize_effects(model, width = 0.95, method_col = "method")
 }
 \arguments{
 \item{model}{A \code{brmsfit} object.}
 
 \item{width}{Credible interval width (default 0.95).}
+
+\item{method_col}{Method column name used to select population-level effects.}
 }
 \value{
 A tibble with columns: effect_type, median, lower, upper, formatted.

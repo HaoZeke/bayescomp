@@ -35,7 +35,7 @@ bc_report <- function(model, width = 0.95, loo = TRUE) {
   cli::cli_inform(c(
     "i" = "Family: {fam}",
     "i" = "Observations: {n_obs}",
-    "i" = "Formula: {deparse(model$formula$formula, width.cutoff = 80)}"
+    "i" = "Formula: {paste(deparse(model$formula$formula), collapse = ' ')}"
   ))
 
   # 2. Convergence
@@ -46,8 +46,9 @@ bc_report <- function(model, width = 0.95, loo = TRUE) {
   cli::cli_h2("Method Effects")
   effects <- bc_summarize_effects(model, width = width)
   tbl <- bc_effect_table(model, width = width)
+  cri_col <- names(tbl)[3]
   for (i in seq_len(nrow(tbl))) {
-    cli::cli_inform("  {tbl$Effect[i]}: {tbl$Median[i]} {tbl$`95% CrI`[i]}")
+    cli::cli_inform("  {tbl$Effect[i]}: {tbl$Median[i]} {tbl[[cri_col]][i]}")
   }
 
   # 4. Shape (NB only)

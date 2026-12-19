@@ -30,8 +30,14 @@ bc_suggest_family <- function(y, type = c("auto", "count", "time", "success",
                                           "real", "gaussian")) {
   type <- match.arg(type)
 
+  if (!(is.numeric(y) || is.logical(y))) {
+    cli::cli_abort("Response must be numeric or logical, not {.cls {class(y)}}.")
+  }
   if (length(y) == 0 || all(is.na(y))) {
     cli::cli_abort("Response vector is empty or all NA. Cannot detect family.")
+  }
+  if (any(is.nan(y)) || any(is.infinite(y))) {
+    cli::cli_abort("Response contains NaN or Inf. Remove them before detecting a family.")
   }
 
   if (type == "auto") {

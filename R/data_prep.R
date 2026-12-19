@@ -49,6 +49,11 @@ bc_read_benchmark <- function(path,
                               success_col = NULL) {
   format <- match.arg(format)
 
+  if (format == "wide" && is.null(method_suffixes)) {
+    cli::cli_abort(
+      "{.arg method_suffixes} is required when {.code format = \"wide\"}."
+    )
+  }
   if (!file.exists(path)) {
     cli::cli_abort("File not found: {.file {path}}")
   }
@@ -62,7 +67,7 @@ bc_read_benchmark <- function(path,
 
   data[[system_col]] <- as.factor(data[[system_col]])
 
-  if (format == "wide" && !is.null(method_suffixes)) {
+  if (format == "wide") {
     # Verify that at least count columns exist for each method
     for (suffix in method_suffixes) {
       col <- paste0(count_col, "_", suffix)
@@ -142,7 +147,8 @@ bc_pivot_long <- function(data,
 
   # Rename columns to standard names
   rename_map <- stats::setNames(orig_count, count_col)
-  if (!is.null(orig_time) && orig_time %in% names(long)) {
+  if (!is.null(time_col) && !is.null(orig_time) &&
+      orig_time %in% names(long)) {
     rename_map <- c(rename_map, stats::setNames(orig_time, time_col))
   }
   if (!is.null(orig_success) && orig_success %in% names(long)) {
@@ -210,35 +216,54 @@ bc_filter_matching <- function(data,
   if (!compare_col %in% names(data)) {
     cli::cli_abort("Comparison column {.val {compare_col}} not found in data.")
   }
-
-  n_methods <- length(unique(data[[method_col]]))
-
-  # Filter to systems with all methods present
-  sys_counts <- table(data[[system_col]])
-  complete_systems <- names(sys_counts[sys_counts >= n_methods])
-  data <- data[data[[system_col]] %in% complete_systems, ]
-
-  # Filter to systems where all methods succeeded
-  if (require_success && "success" %in% names(data)) {
-    success_by_sys <- stats::aggregate(
-      data[["success"]],
-      by = list(system = data[[system_col]]),
-      FUN = all
-    )
-    good_systems <- success_by_sys$system[success_by_sys$x]
-    data <- data[data[[system_col]] %in% good_systems, ]
+  if (!method_col %in% names(data) || !system_col %in% names(data)) {
+    cli::cli_abort("Method or system column not found in data.")
+  }
+  if (length(tol) != 1L || !is.numeric(tol) || !is.finite(tol) || tol < 0) {
+    cli::cli_abort("{.arg tol} must be a single finite value >= 0.")
   }
 
-  # Filter by tolerance on comparison column
-  range_by_sys <- stats::aggregate(
-    data[[compare_col]],
-    by = list(system = data[[system_col]]),
-    FUN = function(x) diff(range(x, na.rm = TRUE))
-  )
-  matching_systems <- range_by_sys$system[range_by_sys$x <= tol]
+  n_methods <- length(unique(data[[method_col]]))
+  if (n_methods < 2) {
+    cli::cli_abort("Need at least 2 methods to filter, got {n_methods}.")
+  }
+
+  if (require_success && "success" %in% names(data)) {
+    success_by_sys <- stats::aggregate(
+      as.logical(data[["success"]]),
+      by = list(system = data[[system_col]]),
+      FUN = function(x) length(x) > 0 && !anyNA(x) && all(x)
+    )
+    good_systems <- success_by_sys$system[which(success_by_sys$x)]
+    data <- data[which(data[[system_col]] %in% good_systems), , drop = FALSE]
+  }
+
+  if (nrow(data) == 0) {
+    matching_systems <- character(0)
+  } else {
+    # Unique methods, so a duplicated row cannot replace a missing method.
+    sys_n <- stats::aggregate(
+      data[[method_col]],
+      by = list(system = data[[system_col]]),
+      FUN = function(x) length(unique(x))
+    )
+    complete_systems <- sys_n$system[which(sys_n$x >= n_methods)]
+    data <- data[which(data[[system_col]] %in% complete_systems), , drop = FALSE]
+  }
+
+  if (nrow(data) == 0) {
+    matching_systems <- character(0)
+  } else {
+    range_by_sys <- stats::aggregate(
+      data[[compare_col]],
+      by = list(system = data[[system_col]]),
+      FUN = function(x) if (any(!is.finite(x))) Inf else diff(range(x))
+    )
+    matching_systems <- range_by_sys$system[which(range_by_sys$x <= tol)]
+  }
 
   n_before <- length(unique(data[[system_col]]))
-  data <- data[data[[system_col]] %in% matching_systems, ]
+  data <- data[data[[system_col]] %in% matching_systems, , drop = FALSE]
   n_after <- length(unique(data[[system_col]]))
 
   if (n_after == 0) {
@@ -313,9 +338,12 @@ bc_validate <- function(data,
     data[[system_col]] <- as.factor(data[[system_col]])
   }
 
+  if (is.logical(data[[count_col]])) {
+    data[[count_col]] <- as.integer(data[[count_col]])
+  }
   if (!is.numeric(data[[count_col]])) {
     cli::cli_abort(paste0(
-      "{.val {count_col}} must be numeric, got ",
+      "{.val {count_col}} must be numeric or logical, got ",
       "{.cls {class(data[[count_col]])}}"
     ))
   }
@@ -358,7 +386,7 @@ bc_validate <- function(data,
     ))
   }
 
-  n_methods <- nlevels(data[[method_col]])
+  n_methods <- length(unique(data[[method_col]]))
   if (n_methods < 2) {
     cli::cli_abort("Need at least 2 methods for comparison, got {n_methods}.")
   }

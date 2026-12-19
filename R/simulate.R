@@ -52,6 +52,25 @@ bc_simulate_benchmark <- function(n_systems = 20,
                                   cens_threshold = NULL,
                                   seed = 42) {
   family <- match.arg(family)
+  if (length(n_systems) != 1L || length(n_methods) != 1L ||
+      !is.finite(n_systems) || !is.finite(n_methods) ||
+      n_systems < 1 || n_methods < 2) {
+    cli::cli_abort(
+      "{.arg n_systems} must be >= 1 and {.arg n_methods} must be >= 2."
+    )
+  }
+  if (length(true_effect) != 1L && length(true_effect) != (n_methods - 1L)) {
+    cli::cli_abort(
+      "{.arg true_effect} must have length 1 or {n_methods - 1}."
+    )
+  }
+  if (any(!is.finite(true_effect))) {
+    cli::cli_abort("{.arg true_effect} must be finite.")
+  }
+  if (family %in% c("negbinomial", "gamma") &&
+      (length(shape) != 1L || !is.finite(shape) || shape <= 0)) {
+    cli::cli_abort("{.arg shape} must be a single finite value > 0.")
+  }
   set.seed(seed)
 
   if (length(true_effect) == 1 && n_methods > 2) {
@@ -123,7 +142,8 @@ bc_simulate_benchmark <- function(n_systems = 20,
 
   # Censoring
   if (!is.null(cens_threshold) && family %in% c("negbinomial", "gamma")) {
-    result[["censored"]] <- as.integer(result[[resp_name]] >= cens_threshold)
+    # Docs: values above the threshold. Equality stays observed.
+    result[["censored"]] <- as.integer(result[[resp_name]] > cens_threshold)
     result[[resp_name]] <- pmin(result[[resp_name]], cens_threshold)
   }
 

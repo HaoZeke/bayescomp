@@ -29,12 +29,35 @@ bc_epred_draws <- function(model, newdata, file = NULL, ndraws = NULL, ...) {
     cli::cli_abort("{.arg newdata} must be a data frame.")
   }
 
+  read_cache <- function(path) {
+    con <- archive::file_read(file = path)
+    on.exit(close(con), add = TRUE)
+    readRDS(con)
+  }
+  write_cache <- function(object, path) {
+    dir <- dirname(path)
+    if (!dir.exists(dir)) dir.create(dir, recursive = TRUE)
+    con <- archive::file_write(
+      file = path, filter = "zstd", options = "compression-level=10"
+    )
+    on.exit(close(con), add = TRUE)
+    saveRDS(object, con)
+    invisible(TRUE)
+  }
+
+  if (!is.null(file)) {
+    if (!is.character(file) || length(file) != 1L || is.na(file) || !nzchar(file)) {
+      cli::cli_abort("{.arg file} must be a single path.")
+    }
+    if (!grepl("\\.[Rr][Dd][Ss]$", file)) {
+      cli::cli_abort("{.arg file} must end in {.file .rds}.")
+    }
+  }
+
   # Try loading from cache
   if (!is.null(file) && file.exists(file)) {
     cli::cli_inform("Loading cached predictions from {.file {file}}")
-    con <- archive::file_read(file = file)
-    result <- readRDS(con)
-    close(con)
+    result <- read_cache(file)
     return(result)
   }
 
@@ -47,14 +70,8 @@ bc_epred_draws <- function(model, newdata, file = NULL, ndraws = NULL, ...) {
 
   # Save to cache
   if (!is.null(file)) {
-    dir <- dirname(file)
-    if (!dir.exists(dir)) dir.create(dir, recursive = TRUE)
-
     cli::cli_inform("Saving predictions to {.file {file}}")
-    con <- archive::file_write(file = file, filter = "zstd",
-                                options = "compression-level=10")
-    saveRDS(result, con)
-    close(con)
+    write_cache(result, file)
   }
 
   result

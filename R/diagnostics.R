@@ -40,20 +40,29 @@ bc_check_convergence <- function(model, max_rhat = 1.01, min_ess = 400) {
   )
 
   problems <- character(0)
-
-  obs_max_rhat <- max(summ$rhat, na.rm = TRUE)
-  obs_min_ess <- min(summ$ess_bulk, na.rm = TRUE)
-
-  if (obs_max_rhat > max_rhat) {
-    bad <- summ$variable[summ$rhat > max_rhat]
-    problems <- c(problems,
-      sprintf("Rhat > %.3f for: %s", max_rhat, paste(bad, collapse = ", ")))
-  }
-
-  if (obs_min_ess < min_ess) {
-    bad <- summ$variable[summ$ess_bulk < min_ess]
-    problems <- c(problems,
-      sprintf("Bulk ESS < %d for: %s", min_ess, paste(bad, collapse = ", ")))
+  if (nrow(summ) == 0) {
+    problems <- c(problems, "No parameters returned by summarise_draws().")
+    obs_max_rhat <- NA_real_
+    obs_min_ess <- NA_real_
+  } else {
+    bad_r <- summ$variable[!is.finite(summ$rhat) | summ$rhat > max_rhat]
+    if (length(bad_r)) {
+      problems <- c(problems, sprintf(
+        "Rhat > %.3f or non-finite for: %s",
+        max_rhat, paste(bad_r, collapse = ", ")
+      ))
+    }
+    bad_e <- summ$variable[!is.finite(summ$ess_bulk) | summ$ess_bulk < min_ess]
+    if (length(bad_e)) {
+      problems <- c(problems, sprintf(
+        "Bulk ESS < %d or non-finite for: %s",
+        min_ess, paste(bad_e, collapse = ", ")
+      ))
+    }
+    finite_r <- summ$rhat[is.finite(summ$rhat)]
+    finite_e <- summ$ess_bulk[is.finite(summ$ess_bulk)]
+    obs_max_rhat <- if (length(finite_r)) max(finite_r) else NA_real_
+    obs_min_ess <- if (length(finite_e)) min(finite_e) else NA_real_
   }
 
   passed <- length(problems) == 0
@@ -194,9 +203,19 @@ bc_loo_compare <- function(..., model_names = NULL) {
 
   # Set names
   if (!is.null(model_names)) {
+    if (length(model_names) != length(models)) {
+      cli::cli_abort(
+        "{.arg model_names} must have length {length(models)}."
+      )
+    }
     names(models) <- model_names
-  } else if (is.null(names(models))) {
-    names(models) <- paste0("model_", seq_along(models))
+  }
+  if (is.null(names(models)) || any(!nzchar(names(models)))) {
+    nm <- names(models)
+    if (is.null(nm)) nm <- rep("", length(models))
+    blanks <- !nzchar(nm)
+    nm[blanks] <- paste0("model_", seq_along(nm))[blanks]
+    names(models) <- nm
   }
 
   # Compute LOO for each (without reloo for speed)
@@ -204,7 +223,7 @@ bc_loo_compare <- function(..., model_names = NULL) {
   loo_list <- lapply(models, loo::loo)
 
   # Compare
-  comp <- loo::loo_compare(loo_list)
+  comp <- do.call(loo::loo_compare, loo_list)
   comp_df <- as.data.frame(comp)
   comp_df$model <- rownames(comp_df)
 
