@@ -6,7 +6,7 @@ the response scale (multiplicative factor and percentage change).
 ## Usage
 
 ``` r
-bc_summarize_effects(model, width = 0.95)
+bc_summarize_effects(model, width = 0.95, method_col = "method")
 ```
 
 ## Arguments
@@ -18,6 +18,10 @@ bc_summarize_effects(model, width = 0.95)
 - width:
 
   Credible interval width (default 0.95).
+
+- method_col:
+
+  Method column name used to select population-level effects.
 
 ## Value
 
