@@ -21,3 +21,8 @@
 ^paper\.md$
 ^paper\.bib$
 ^scripts$
+^\.editorconfig$
+^CHANGELOG\.md$
+^SECURITY\.md$
+^cog\.toml$
+^context7\.json$
