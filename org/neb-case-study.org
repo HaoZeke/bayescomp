@@ -161,7 +161,9 @@ pp$grouped
 Compare the centre, spread and tails of the observed counts with the
 50 simulated samples in ~pp$density~. The grouped intervals in
 ~pp$grouped~ can reveal a problem for one method that the combined
-density hides.
+density hides. When the response includes a censoring indicator,
+check the plotting warnings. The predictive plot can omit censored
+observations. The 48 rows here all have observed counts.
 
 * Diagnostic 4. LOO-PIT QQ plot
 
@@ -259,8 +261,8 @@ Predictions outside a method's observed RMSD range require extrapolation.
 The two timing columns in the Baker CSV are empty. The data support
 a comparison of call counts, with no measured wall-clock speedup.
 Use the following check on a table with recorded times before fitting
-a Gamma model. The dimer rotation vignette works through an example
-with elapsed times.
+a Gamma model. The dimer rotation guide shows how to spot zero times
+in a file that also contains positive measurements.
 
 #+name: time
 #+begin_src R :eval never-export

@@ -48,10 +48,21 @@ head(bench)
 setting. ~pes_calls~ counts evaluations of the potential energy surface.
 ~tot_time~ gives the elapsed time in seconds.
 
-Of the 2,000 rows, 1,906 record a success. Inspect ~termination_status~
-alongside ~success~. Runs that ended at the iteration limit, for example,
-record the cost of the attempt. A model of all attempts answers a
-different question from a model restricted to successful runs.
+Check what the file records when a run fails.
+
+#+name: outcomes
+#+begin_src R
+with(bench, table(termination_status, success, useNA = "ifany"))
+with(bench, table(success, zero_calls = pes_calls == 0,
+                  zero_time = tot_time == 0, useNA = "ifany"))
+#+end_src
+
+The 1,906 successful runs have positive counts and times. The 94
+unsuccessful runs have zero in both columns, including the 25 that
+reached the iteration limit. Those zeros cannot tell us how many calls
+the attempts cost. Keep all 2,000 rows and read the count estimates
+alongside the probability of success. A low recorded mean can reflect
+more failures.
 
 #+name: levels
 #+begin_src R
@@ -170,17 +181,28 @@ fit_nested <- bc_fit_design(
 )
 #+end_src
 
-This partitions variance into molecule-level and spin-state-level
-components.  Use ~bc_loo_compare()~ to check whether the nested structure
-improves prediction (see the model-selection vignette).
+This partitions the variation between molecules and between spin
+states within a molecule. Inspect the diagnostics before interpreting
+the variance components.
+
+#+name: nested-diagnostics
+#+begin_src R :eval never-export
+check <- bc_check_convergence(fit_nested)
+check$problems
+#+end_src
+
+For example, a bulk effective sample size below 400 for
+~sd_mol_id__Intercept~ warns that the chains supply too little
+information about the spread between molecules. Resolve any sampling
+problems before comparing predictions with ~bc_loo_compare()~.
 
 * Fitting a suite of models
 
-~bc_fit_suite()~ fits one model per response. It uses a negative
-binomial distribution for ~pes_calls~, a Gamma distribution for
-~tot_time~ and a Bernoulli distribution for the binary success
-indicator. The slopes in the first two models describe log ratios.
-In the success model they describe log odds ratios.
+The negative binomial model accepts zero counts. A Gamma model needs
+strictly positive times. Set ~time_col = NULL~ for this file to fit
+counts and success on the same 2,000 rows. A count slope describes a
+log ratio of expected recorded calls. A success slope describes a
+log odds ratio.
 
 #+name: suite
 #+begin_src R :eval never-export
@@ -190,7 +212,7 @@ stopifnot(!anyNA(bench$success_bin))
 suite <- bc_fit_suite(
   bench,
   count_col   = "pes_calls",
-  time_col    = "tot_time",
+  time_col    = NULL,
   success_col = "success_bin",
   method_col  = "method",
   system_col  = "system_id",
@@ -200,18 +222,45 @@ suite <- bc_fit_suite(
 names(suite)
 #+end_src
 
-Expected output:
+The two list entries identify the fitted responses.
 
 #+begin_example
-[1] "count" "time" "success"
+[1] "count" "success"
 #+end_example
 
-Each element is a ~brmsfit~ object.  You can extract effects from each:
+Each entry is a ~brmsfit~ object. Inspect both sets of effects.
 
 #+name: suite-effects
 #+begin_src R :eval never-export
 lapply(suite, bc_summarize_effects)
 #+end_src
+
+** Check elapsed times before fitting
+
+With a separate table of measured times for every attempt, check
+the values before requesting a Gamma model. The function below keeps
+the same method and system columns. It uses a separate cache prefix
+for the new measurements.
+
+#+name: time-support
+#+begin_src R
+fit_elapsed <- function(timed) {
+  stopifnot(is.numeric(timed$tot_time), length(timed$tot_time) > 0L,
+            all(is.finite(timed$tot_time)), all(timed$tot_time > 0))
+  bc_fit_suite(
+    timed, count_col = NULL, time_col = "tot_time", success_col = NULL,
+    method_col = "method", system_col = "system_id",
+    file_prefix = "models/idrot_measured"
+  )
+}
+
+sum(bench$tot_time <= 0)
+#+end_src
+
+The check finds 94 nonpositive values in the supplied data. Call
+~fit_elapsed(timed)$time~ only with complete, positive measurements.
+Restricting the file to successes would answer a different question
+about time conditional on success.
 
 * Pairwise contrasts
 
@@ -268,7 +317,7 @@ Key bayescomp functions demonstrated in this vignette:
 - ~bc_read_benchmark()~ with ~format = "long"~ for pre-pivoted data
 - ~bc_validate()~ to check data structure before fitting
 - ~bc_fit_design()~ with ~brms::bf()~ for factorial interaction models
-- ~bc_fit_suite()~ to fit count, time, and success models in one call
+- ~bc_fit_suite()~ to fit counts and success on the same rows
 - ~bc_pairwise_contrasts()~ for comparisons with the reference method
 - ~bc_plot_contrasts()~ for visualizing pairwise differences
 
