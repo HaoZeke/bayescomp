@@ -120,8 +120,15 @@ fit_gaussian <- bc_fit(
   file     = "models/sim_gaussian"
 )
 
+bc_check_convergence(fit_gaussian)$problems
 bc_loo_compare(fit_nb, fit_gaussian, model_names = c("NegBin", "Gaussian"))
 ```
+
+Read the Gaussian fit as a diagnostic example. If the intercept or
+residual scale fails the Rhat or effective sample size check, its
+posterior estimates are unreliable. A high Pareto k also warns that an
+observation has too much influence for the approximate score to be
+trusted. Leave that fit out of decisions about the count models.
 
 ### Poisson and negative binomial counts
 
@@ -133,7 +140,7 @@ family to `bc_fit()` for the second fit.
 fit_pois <- bc_fit(
   sim_count,
   response = "count",
-  family   = brms::poisson(link = "log"),
+  family   = stats::poisson(link = "log"),
   file     = "models/sim_poisson"
 )
 
