@@ -225,7 +225,10 @@ bc_loo_compare <- function(..., model_names = NULL) {
   # The list names supply the model labels in the comparison table.
   comp <- loo::loo_compare(x = loo_list)
   comp_df <- as.data.frame(comp)
-  comp_df$model <- rownames(comp_df)
+  # Older releases return a matrix with the model labels in the row names.
+  if (!"model" %in% names(comp_df)) {
+    comp_df$model <- rownames(comp_df)
+  }
 
   result <- dplyr::tibble(
     model = comp_df$model,
