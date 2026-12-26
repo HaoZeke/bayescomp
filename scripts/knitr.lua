@@ -9,6 +9,8 @@ function CodeBlock(block)
     assert(not labels[label], "Repeated chunk name: " .. label)
     labels[label] = true
     local opts = block.attributes
+    assert(not opts.include or opts.include == "no", "Unsupported :include in " .. label)
+    assert(not opts.eval or opts.eval == "never-export", "Unsupported :eval in " .. label)
     header = "{r " .. label
     if opts.include == "no" then header = header .. ", include = FALSE" end
     if opts.eval == "never-export" then header = header .. ", eval = FALSE" end

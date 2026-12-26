@@ -189,8 +189,10 @@ bc_effect_table <- function(model, ...) {
 
 #' Pairwise method contrasts
 #'
-#' Computes all pairwise comparisons between method levels using posterior
-#' draws. Requires the `marginaleffects` package.
+#' Computes average differences in predicted responses from posterior
+#' draws. With a factor, each alternative is compared to the reference
+#' level. For four levels this gives three contrasts. Install both
+#' `marginaleffects` and `collapse` to use this function.
 #'
 #' @param model A `brmsfit` object.
 #' @param method_col Name of the method column (default `"method"`).

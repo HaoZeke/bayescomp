@@ -11,7 +11,7 @@ for source in org/*.org; do
   [[ "$source" == org/README.org ]] && continue
   base=${source##*/}
   target="vignettes/${base%.org}.Rmd"
-  guide=$(pandoc --from=org --to=markdown-smart-simple_tables-multiline_tables-grid_tables+pipe_tables-header_attributes-inline_code_attributes \
+  guide=$(pandoc --from=org-special_strings --to=markdown-smart-simple_tables-multiline_tables-grid_tables+pipe_tables-header_attributes-inline_code_attributes \
       --lua-filter=scripts/knitr.lua --wrap=preserve "$source")
   if [[ "${1:-}" == --check ]]; then
     diff -u "$target" - <<<"$guide" || status=1

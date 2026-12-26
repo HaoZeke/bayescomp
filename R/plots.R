@@ -7,8 +7,9 @@
 #' @srrstats {RE6.3} bc_plot_conditional(show_extrapolation=TRUE) distinguishes.
 #' Conditional effects plot with raw data overlay
 #'
-#' Generates a publication-quality plot of conditional effects from a fitted
-#' brms model, with the raw benchmark data overlaid as jittered points.
+#' A discrete predictor gets a point and a credible interval at each level.
+#' For a continuous predictor, a curve and a band show how the predicted
+#' response varies. Pass `data` to overlay the observed values.
 #'
 #' When `show_extrapolation = TRUE` and original `data` is provided, the
 #' plot marks the maximum observed covariate value per method with a
