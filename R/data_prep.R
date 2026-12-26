@@ -49,13 +49,13 @@ bc_read_benchmark <- function(path,
                               success_col = NULL) {
   format <- match.arg(format)
 
+  if (!file.exists(path)) {
+    cli::cli_abort("File not found: {.file {path}}")
+  }
   if (format == "wide" && is.null(method_suffixes)) {
     cli::cli_abort(
       "{.arg method_suffixes} is required when {.code format = \"wide\"}."
     )
-  }
-  if (!file.exists(path)) {
-    cli::cli_abort("File not found: {.file {path}}")
   }
 
   data <- utils::read.csv(path, stringsAsFactors = FALSE)

@@ -84,7 +84,7 @@ bc_fit <- function(data,
 
   # Family first: signed data must be allowed to select Student-t / Gaussian.
   if (!response %in% names(data)) {
-    cli::cli_abort("Response column {.val {response}} not found in data.")
+    cli::cli_abort("Missing required column {.val {response}} for the response.")
   }
   if (is.null(family)) {
     family <- bc_suggest_family(data[[response]])
