@@ -152,10 +152,6 @@ bc_simulate_benchmark <- function(n_systems = 20,
 
 #' @srrstats {G5.4} test-recovery.R: parameter recovery against known DGP.
 #' @srrstats {G5.4a} Correctness tested against simple known cases.
-#' @srrstatsNA {G5.4b} No prior implementations of bayescomp methodology
-#'   exist; correctness verified via parameter recovery instead.
-#' @srrstatsNA {G5.4c} No published paper outputs for direct comparison;
-#'   correctness validated via simulated data with known true effects.
 #' @srrstats {G5.5} Fixed seeds in test-recovery.R.
 #' @srrstats {G5.6} 8 parameter recovery tests across families.
 #' @srrstats {G5.6a} Recovery tests use 90% CrI as tolerance.

@@ -243,11 +243,6 @@ bc_loo_compare <- function(..., model_names = NULL) {
 #' @srrstats {BS5.5} bc_check_convergence()$problems returns diagnostics.
 #' @srrstats {BS4.5} bc_check_convergence warns on non-convergence.
 #' @srrstats {BS4.7} Convergence thresholds tested in test suite.
-#' @srrstatsNA {BS3.1} Collinearity diagnosis not applicable: bayescomp
-#'   uses categorical predictors (method factor) where perfect collinearity
-#'   is structurally impossible; brms/Stan handles rank deficiency.
-#' @srrstatsNA {BS3.2} Not applicable: no collinear continuous predictors
-#'   in the standard bayescomp workflow. brms handles via Stan QR.
 #' @srrstats {RE4.7} bc_check_convergence returns convergence stats.
 #' @srrstats {RE4.11} bc_loo provides elpd goodness-of-fit.
 #' @noRd
