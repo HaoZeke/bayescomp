@@ -130,6 +130,11 @@ bc_loo <- function(model, reloo = TRUE) {
 
 #' Run posterior predictive check suite
 #'
+#' @srrstats {BS4.2} bc_pp_check() overlays posterior predictions on the
+#'   observed density and compares predictive intervals by group.
+#' @srrstats {RE7.3} test-brmsfit-paths.R applies bc_check_convergence(),
+#'   bc_pp_check() and bc_loo() to the saved fit.
+#'
 #' Generates a set of posterior predictive check plots for visual model
 #' assessment.
 #'

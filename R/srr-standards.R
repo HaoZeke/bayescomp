@@ -50,12 +50,12 @@ NULL
 #'   exist; correctness verified via parameter recovery instead.
 #' @srrstatsNA {G5.4c} No published paper outputs for direct comparison;
 #'   correctness validated via simulated data with known true effects.
-#' @srrstatsNA {RE7.0} bayescomp wraps brms: predictions on training data
-#'   are posterior draws, not point estimates; identity with fitted values
-#'   is a brms/Stan property tested upstream.
-#' @srrstatsNA {RE7.0a} Not applicable: see RE7.0.
-#' @srrstatsNA {RE7.3} Numerical stability under extreme conditions is a
-#'   property of Stan's NUTS sampler, tested upstream in brms/Stan.
+#' @srrstatsNA {RE7.0} The standard benchmark design uses method labels
+#'   and system identifiers. Their repeated values define the groups.
+#' @srrstatsNA {RE7.0a} Rejecting repeated labels would exclude paired
+#'   comparisons of methods on the same systems.
+#' @srrstatsNA {RE7.4} The estimands are contrasts between methods on
+#'   benchmark systems. There is no forecast horizon.
 #'
 #' @noRd
 NULL
