@@ -38,6 +38,8 @@ Imports:
     stats,
     utils
 Suggests:
+    BH (>= 1.75.0-0),
+    RcppEigen (>= 0.3.3.9.3),
     codemetar,
     targets (>= 1.5.0),
     tarchetypes (>= 0.8.0),
