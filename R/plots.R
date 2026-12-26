@@ -74,12 +74,15 @@ bc_plot_conditional <- function(model,
       color = .data[[method_var]],
       fill = .data[[method_var]]
     )
-  ) +
-    ggplot2::geom_ribbon(
-      ggplot2::aes(ymin = .data$lower__, ymax = .data$upper__),
-      alpha = 0.2, color = NA
-    ) +
-    ggplot2::geom_line(linewidth = 1.2)
+  )
+  intervals <- ggplot2::aes(ymin = .data$lower__, ymax = .data$upper__)
+  x <- plot_data[[1L]]
+  discrete <- is.factor(x) || is.character(x) || is.logical(x)
+  if (!discrete) {
+    p <- p +
+      ggplot2::geom_ribbon(intervals, alpha = 0.2, color = NA) +
+      ggplot2::geom_line(linewidth = 1.2)
+  }
 
   # Add raw data overlay
   if (!is.null(data) && response_col %in% names(data)) {
@@ -88,6 +91,11 @@ bc_plot_conditional <- function(model,
       ggplot2::aes(y = .data[[response_col]]),
       width = 0.03, height = 0, size = 2, alpha = 0.4, shape = 16
     )
+  }
+
+  # A factor has one estimate per level. Draw its interval above the observations.
+  if (discrete) {
+    p <- p + ggplot2::geom_pointrange(intervals)
   }
 
   # Extrapolation/interpolation distinction
