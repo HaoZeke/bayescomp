@@ -1,0 +1,25 @@
+#+title: Maintaining the bayescomp guides
+
+The four Org files here supply the package vignettes. R reads the exported
+files in =vignettes/= when it builds the package and the site. Readers who
+install bayescomp need neither Pandoc nor an Org editor to open a vignette.
+
+Edit a chapter here and run the exporter from the repository root with
+Pandoc 3.11. Review the changes in both directories and commit them
+together. The check compares the export with the committed R Markdown.
+
+#+begin_src sh
+bash scripts/vignettes.sh
+bash scripts/vignettes.sh --check
+#+end_src
+
+Give each R block a unique =#+name:= in the chapter. The exporter copies
+the name to the knitr chunk label. Use =:include no= for setup and
+=:eval never-export= for examples that readers run separately, such as
+fitting a model. An example block holds literal output. Pandoc reads the
+Org file without evaluating the R code.
+
+- [[file:bayescomp.org][Getting started]]
+- [[file:neb-case-study.org][NEB method comparison]]
+- [[file:dimer-case-study.org][Dimer rotation]]
+- [[file:model-selection.org][Model selection and prior sensitivity]]

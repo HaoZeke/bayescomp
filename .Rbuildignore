@@ -22,3 +22,4 @@
 ^paper\.md$
 ^paper\.bib$
 ^scripts$
+^org$
