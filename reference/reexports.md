@@ -1,8 +1,6 @@
-# Objects exported from other packages
+# Pipes in the examples
 
-These objects are imported from other packages. Follow the links below
-to see their documentation.
-
-- dplyr:
-
-  [`%>%`](https://dplyr.tidyverse.org/reference/reexports.html)
+The vignettes load dplyr to use
+[`%>%`](https://dplyr.tidyverse.org/reference/reexports.html). You can
+also use the native R pipe `|>` for calls that pass a result as the
+first argument.

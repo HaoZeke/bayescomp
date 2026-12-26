@@ -10,7 +10,22 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting Started with bayescomp">
-<script defer src="https://antics-api.turtletech.us/antics.js" data-token="5ade7d76d9a14f31b27cd6f82a709570"></script>
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="5ade7d76d9a14f31b27cd6f82a709570" data-errors="true"></script><script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script><style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -67,6 +82,7 @@
 
     
     
+<!-- Edit the source in org/ and run bash scripts/vignettes.sh. -->
 <!--
 Standards documented in vignettes/ directory for srr compliance:
 @srrstats {G5.2b} Vignette code demonstrates expected model output.
@@ -74,24 +90,17 @@ Standards documented in vignettes/ directory for srr compliance:
 @srrstats {RE4.1} Vignette shows multiple output forms (summary, effects, plots).
 -->
 <div class="section level2">
-<h2 id="what-you-will-build">What you will build<a class="anchor" aria-label="anchor" href="#what-you-will-build"></a>
+<h2 id="compare-two-methods-on-the-same-systems">Compare two methods on the same systems<a class="anchor" aria-label="anchor" href="#compare-two-methods-on-the-same-systems"></a>
 </h2>
-<p>By the end of this tutorial you will have:</p>
-<ol style="list-style-type: decimal">
-<li>Read a benchmark CSV into R</li>
-<li>Fitted a Bayesian hierarchical model comparing two methods</li>
-<li>Extracted a publication-ready effect estimate with credible
-intervals</li>
-<li>Plotted the results</li>
-</ol>
-<p>The whole analysis takes 15 lines of R code. You do not need to know
-brms, Stan, or Bayesian statistics to follow along.</p>
-</div>
-<div class="section level2">
-<h2 id="prerequisites">Prerequisites<a class="anchor" aria-label="anchor" href="#prerequisites"></a>
-</h2>
-<p>Install bayescomp and make sure cmdstanr is configured (bayescomp
-uses it as the Stan backend):</p>
+<p>How many evaluations does each method need to find a transition
+state? Start with the 24 systems in the Baker benchmark. Keep the two
+measurements on each system together, fit the counts and inspect the
+uncertainty in the difference between methods.</p>
+<p>The data steps need bayescomp and dplyr. For the fits below, install
+cmdstanr and configure CmdStan. Check that
+<code>cmdstanr::cmdstan_version()</code> returns a version before
+running the sampling blocks. The package uses rstan when cmdstanr is
+absent.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/HaoZeke/bayescomp" class="external-link">bayescomp</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
@@ -105,14 +114,12 @@ uses it as the Stan backend):</p>
 <span><span class="co">#&gt;     intersect, setdiff, setequal, union</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="step-1-read-the-data">Step 1 – Read the data<a class="anchor" aria-label="anchor" href="#step-1-read-the-data"></a>
+<h2 id="step-1--read-the-data">Step 1. Read the data<a class="anchor" aria-label="anchor" href="#step-1--read-the-data"></a>
 </h2>
-<p>The example data ships with the package. It compares two NEB
-algorithms (CI-NEB and OCI-NEB) on 24 transition-state search problems.
-Each row is one system; columns like <code>Calls_CINEB</code> and
-<code>Calls_MMF</code> hold the force evaluation counts.</p>
-<p>Read it. The columns use suffixes <code>_CINEB</code> and
-<code>_MMF</code> (the internal label for OCI-NEB).</p>
+<p>The package ships a CSV with one row per system and 13 columns.
+<code>Calls_CINEB</code> counts the evaluations for CI-NEB. The file
+uses <code>MMF</code> for OCI-NEB, so its counts are in
+<code>Calls_MMF</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"baker_bench.csv"</span>, package <span class="op">=</span> <span class="st">"bayescomp"</span><span class="op">)</span></span>
 <span></span>
@@ -139,7 +146,7 @@ column to a factor, and attaches metadata attributes that downstream
 functions use automatically.</p>
 </div>
 <div class="section level2">
-<h2 id="step-2-pivot-to-long-format">Step 2 – Pivot to long format<a class="anchor" aria-label="anchor" href="#step-2-pivot-to-long-format"></a>
+<h2 id="step-2--pivot-to-long-format">Step 2. Pivot to long format<a class="anchor" aria-label="anchor" href="#step-2--pivot-to-long-format"></a>
 </h2>
 <p>Most statistical models expect one observation per row.
 <code><a href="../reference/bc_pivot_long.html">bc_pivot_long()</a></code> reshapes the wide data so that each
@@ -178,28 +185,28 @@ model, so all treatment effects are reported relative to CI-NEB.</p>
 <span><span class="co">#&gt;  $ count    : int [1:48] 754 163 258 180 706 386 250 86 178 88 ...</span></span>
 <span><span class="co">#&gt;  $ time     : logi [1:48] NA NA NA NA NA NA ...</span></span>
 <span><span class="co">#&gt;  $ success  : logi [1:48] TRUE TRUE TRUE TRUE TRUE TRUE ...</span></span></code></pre></div>
-<p>Expected output (abbreviated):</p>
-<pre><code>tibble [48 x ...] (S3: tbl_df/tbl/data.frame)
- $ system_id: Factor w/ 24 levels ...
- $ method   : Factor w/ 2 levels "CINEB","MMF": 1 2 1 2 ...
- $ count    : int  202 177 546 300 882 374 ...
- $ time     : num  6.06 5.66 11.13 8.23 ...
- $ success  : logi  TRUE TRUE TRUE TRUE ...</code></pre>
+<p>Check that the table has 48 observations, two per system. The first
+pair has 754 and 163 calls. All 48 runs terminated with
+<code>GOOD</code>. Both time columns in the distributed CSV are empty,
+so <code>time</code> contains only missing values. This example measures
+evaluation counts. The dimer rotation example includes elapsed
+times.</p>
 </div>
 <div class="section level2">
-<h2 id="step-3-fit-the-model">Step 3 – Fit the model<a class="anchor" aria-label="anchor" href="#step-3-fit-the-model"></a>
+<h2 id="step-3--fit-the-model">Step 3. Fit the model<a class="anchor" aria-label="anchor" href="#step-3--fit-the-model"></a>
 </h2>
 <p><code><a href="../reference/bc_fit.html">bc_fit()</a></code> selects the response family automatically
 (negative binomial for integer counts, Gamma for positive continuous
 times, Bernoulli for binary success). It sets weakly informative priors
 and runs four MCMC chains via cmdstanr.</p>
-<p>The model formula is:</p>
+<p>The count model groups observations by system.</p>
 <pre><code><span><span class="va">count</span> <span class="op">~</span> <span class="va">method</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">system_id</span><span class="op">)</span></span></code></pre>
 <p>This is a generalized linear mixed model with a fixed effect for
 method and a random intercept per test system, accounting for the fact
 that some reactions are inherently harder than others.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_count</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_fit.html">bc_fit</a></span><span class="op">(</span></span>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="st">"models"</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">fit_count</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_fit.html">bc_fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">bench_long</span>,</span>
 <span>  response  <span class="op">=</span> <span class="st">"count"</span>,</span>
 <span>  model_shape <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -209,58 +216,48 @@ that some reactions are inherently harder than others.</p>
 (<code>shape ~ method</code>) so that the dispersion parameter can
 differ between CI-NEB and OCI-NEB. This is important because one method
 may produce more variable call counts than the other.</p>
-<p>The <code>file</code> argument caches the compiled and fitted model
-to disk, so subsequent runs load instantly.</p>
-<p><strong>Note:</strong> Model fitting takes 2-5 minutes depending on
-your hardware. The code block above uses <code>eval = FALSE</code>
-because MCMC sampling is too slow for automated vignette builds.</p>
-<p>When fitting completes, bayescomp automatically runs convergence
-diagnostics and prints a summary:</p>
-<pre><code>v All convergence diagnostics passed (Rhat &lt;= 1.01, ESS &gt;= 400).
-i NB shape (reference): 1.3 (median on response scale)
-i NB shape (MMF): 2.1 [1.0, 4.5]</code></pre>
-<p>The low shape values (well below 50) confirm substantial
-overdispersion, validating the choice of negative binomial over
-Poisson.</p>
+<p>The fit is saved as <code>models/baker_count.rds</code>. Choose a new
+file name when changing the data, formula or priors to avoid loading an
+old fit.</p>
+<p>The example below used brms 2.23.0 and CmdStan 2.40.0 with the
+package defaults of four chains, 4,000 iterations per chain, 1,000
+warm-up iterations and seed 1995. The fitted parameters passed the
+package’s convergence checks. Inspect
+<code>bc_check_convergence(fit_count)</code> on your own run before
+interpreting the effect.</p>
 </div>
 <div class="section level2">
-<h2 id="step-4-summarize-effects">Step 4 – Summarize effects<a class="anchor" aria-label="anchor" href="#step-4-summarize-effects"></a>
+<h2 id="step-4--summarize-effects">Step 4. Summarize effects<a class="anchor" aria-label="anchor" href="#step-4--summarize-effects"></a>
 </h2>
 <p><code><a href="../reference/bc_summarize_effects.html">bc_summarize_effects()</a></code> extracts the posterior
 distribution of the method effect and converts it to interpretable
 quantities: a multiplicative factor and a percentage change on the
 response scale.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">effects</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_summarize_effects.html">bc_summarize_effects</a></span><span class="op">(</span><span class="va">fit_count</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">effects</span><span class="op">)</span></span></code></pre></div>
-<p>Expected output:</p>
-<pre><code># A tibble: 3 x 5
-  effect_type                      median  lower  upper formatted
-  &lt;chr&gt;                             &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt;
-1 Expected Response (Baseline)     551.   331.   917.   551.23 [330.65, 917.42]
-2 Multiplicative Factor (MMF)        0.54   0.45   0.63 0.54 [0.45, 0.63]
-3 Percentage Change (MMF)          -46.4  -54.6  -36.7  -46.41 [-54.62, -36.73]</code></pre>
-<p>The key result: OCI-NEB uses 46.4% fewer force/energy evaluations
-than CI-NEB, with a 95% credible interval of [-54.6%, -36.7%]. Because
-the entire interval is negative, there is strong evidence that OCI-NEB
-is more efficient.</p>
-<p>For a publication-ready table:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<p>The row named <code>Multiplicative Factor (MMF)</code> gives the
+ratio of expected call counts. A ratio of one would mean equal expected
+counts. For this fit the posterior median ratio was 0.41. The 95%
+credible interval ran from 0.34 to 0.50.</p>
+<p>The percentage change is 100 times the difference between the ratio
+and one. Use <code><a href="../reference/bc_effect_table.html">bc_effect_table()</a></code> to see both quantities with
+their intervals.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_effect_table.html">bc_effect_table</a></span><span class="op">(</span><span class="va">fit_count</span><span class="op">)</span></span></code></pre></div>
 <pre><code># A tibble: 3 x 3
-  Effect                           Median  `95% CrI`
-  &lt;chr&gt;                            &lt;chr&gt;   &lt;chr&gt;
-1 Expected Response (Baseline)     551.23  [330.65, 917.42]
-2 Multiplicative Factor (MMF)      0.54    [0.45, 0.63]
-3 Percentage Change (MMF)          -46.4%  [-54.6%, -36.7%]</code></pre>
+  Effect                       Median   95% CrI
+1 Expected Response (Baseline) 527.23   [420.38, 662.65]
+2 Multiplicative Factor (MMF)  0.41     [0.34, 0.50]
+3 Percentage Change (MMF)      -58.9%   [-65.9%, -50.2%]</code></pre>
 </div>
 <div class="section level2">
-<h2 id="step-5-plot-conditional-effects">Step 5 – Plot conditional effects<a class="anchor" aria-label="anchor" href="#step-5-plot-conditional-effects"></a>
+<h2 id="step-5--plot-conditional-effects">Step 5. Plot conditional effects<a class="anchor" aria-label="anchor" href="#step-5--plot-conditional-effects"></a>
 </h2>
 <p><code><a href="../reference/bc_plot_conditional.html">bc_plot_conditional()</a></code> overlays the model’s predicted
 response on the raw data, letting you see how well the model captures
 the pattern across test systems.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_plot_conditional.html">bc_plot_conditional</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit_count</span>,</span>
 <span>  effects      <span class="op">=</span> <span class="st">"method"</span>,</span>
@@ -268,19 +265,18 @@ the pattern across test systems.</p>
 <span>  response_col <span class="op">=</span> <span class="st">"count"</span>,</span>
 <span>  log_y        <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The resulting plot shows the posterior mean and 95% credible band for
-each method, with the raw per-system counts overlaid as jittered points.
-The log scale is appropriate here because the negative binomial model
-uses a log link.</p>
+<p>Each large point marks the posterior median of the expected count.
+The vertical line spans its 95% credible interval. The smaller points
+are the counts for individual systems. Equal distances on the log axis
+represent equal ratios.</p>
 </div>
 <div class="section level2">
 <h2 id="adding-covariates">Adding covariates<a class="anchor" aria-label="anchor" href="#adding-covariates"></a>
 </h2>
-<p>The Baker data includes <code>RMSD_Init_Final</code> (the geometric
-dissimilarity between reactant and product), which is known to affect
-the difficulty of a NEB calculation. You can include this as a
-method-varying spline:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p><code>RMSD_Init_Final</code> measures the displacement between the
+reactant and product geometries. Fit a separate smooth curve for each
+method to see how the predicted call counts vary with displacement.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_spline</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_fit.html">bc_fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">bench_long</span>,</span>
 <span>  response         <span class="op">=</span> <span class="st">"count"</span>,</span>
@@ -292,7 +288,7 @@ method-varying spline:</p>
 formula, letting each method have its own smooth relationship with the
 covariate. The conditional effects plot then shows predicted counts as a
 function of RMSD, coloured by method.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_plot_conditional.html">bc_plot_conditional</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit_spline</span>,</span>
 <span>  effects      <span class="op">=</span> <span class="st">"RMSD_Init_Final:method"</span>,</span>
@@ -304,9 +300,12 @@ function of RMSD, coloured by method.</p>
 <div class="section level2">
 <h2 id="using-a-targets-pipeline">Using a targets pipeline<a class="anchor" aria-label="anchor" href="#using-a-targets-pipeline"></a>
 </h2>
-<p>For reproducible analyses, bayescomp integrates with the targets
-package. Place the following in your <code>_targets.R</code> file:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<p>Run this pipeline from the project root. Save the code in
+<code>_targets.R</code> and create the directory
+<code>data/models</code> for the fitted model. The data path below is
+relative to the source checkout. In another project, use
+<code>system.file("extdata", "baker_bench.csv", package = "bayescomp")</code>.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://docs.ropensci.org/targets/" class="external-link">targets</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/HaoZeke/bayescomp" class="external-link">bayescomp</a></span><span class="op">)</span></span>
 <span></span>
@@ -328,36 +327,23 @@ package. Place the following in your <code>_targets.R</code> file:</p>
 Subsequent runs skip steps whose inputs have not changed.</p>
 </div>
 <div class="section level2">
-<h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
+<h2 id="related-guides">Related guides<a class="anchor" aria-label="anchor" href="#related-guides"></a>
 </h2>
-<p>The typical bayescomp workflow is:</p>
-<ol style="list-style-type: decimal">
-<li>
-<code><a href="../reference/bc_read_benchmark.html">bc_read_benchmark()</a></code> – load your CSV data</li>
-<li>
-<code><a href="../reference/bc_pivot_long.html">bc_pivot_long()</a></code> – reshape from wide to long format</li>
-<li>
-<code><a href="../reference/bc_fit.html">bc_fit()</a></code> – fit a Bayesian hierarchical model</li>
-<li>
-<code><a href="../reference/bc_summarize_effects.html">bc_summarize_effects()</a></code> or
-<code><a href="../reference/bc_effect_table.html">bc_effect_table()</a></code> – extract treatment effects</li>
-<li>
-<code><a href="../reference/bc_plot_conditional.html">bc_plot_conditional()</a></code> – visualize the model
-predictions</li>
-</ol>
-<p>For diagnostics, model selection, and multi-method comparisons, see
-the companion vignettes:</p>
+<p>For the spline model and its diagnostics, the four-method benchmark
+and prior sensitivity, open the corresponding guide in R.</p>
 <ul>
 <li>
-<code><a href="../articles/neb-case-study.html">vignette("neb-case-study")</a></code> – full NEB analysis with
+<code><a href="../articles/neb-case-study.html">vignette("neb-case-study")</a></code> for full NEB analysis with
 diagnostics</li>
 <li>
-<code><a href="../articles/dimer-case-study.html">vignette("dimer-case-study")</a></code> – multi-method comparison
-(&gt;2 methods)</li>
+<code><a href="../articles/dimer-case-study.html">vignette("dimer-case-study")</a></code> for multi-method
+comparison (&gt;2 methods)</li>
 <li>
-<code><a href="../articles/model-selection.html">vignette("model-selection")</a></code> – family selection and
+<code><a href="../articles/model-selection.html">vignette("model-selection")</a></code> for family selection and
 prior sensitivity</li>
 </ul>
+<p><a href="https://github.com/HaoZeke/bayescomp/blob/main/org/bayescomp.org" class="external-link">Org
+source for this guide</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -378,6 +364,20 @@ prior sensitivity</li>
 
 
 
+  <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+  <a href="https://antics.turtletech.us/share/cdf1b7db-7ec5-41bc-ae21-074c51a82dcd" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://scimap.rgoswami.me/reports/bayescomp#adoption" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://scimap.rgoswami.me/reports/bayescomp#citation" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://snapper.turtletech.us/community/" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <button type="button" class="sembr-toggle" aria-pressed="false">
+    One sentence per line <span class="sembr-state">off</span>
+  </button>
+  <a class="external-link service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+</div>
 
 
   </body>

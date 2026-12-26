@@ -3,7 +3,22 @@
 (one row per system-method pair). Method-specific columns are identified
 by their suffixes and pivoted into a single method column."><meta property="og:description" content="Converts wide-format benchmark data (one row per system) to long format
 (one row per system-method pair). Method-specific columns are identified
-by their suffixes and pivoted into a single method column."><script defer src="https://antics-api.turtletech.us/antics.js" data-token="5ade7d76d9a14f31b27cd6f82a709570"></script></head><body>
+by their suffixes and pivoted into a single method column."><script defer src="https://antics-api.turtletech.us/antics.js" data-token="5ade7d76d9a14f31b27cd6f82a709570" data-errors="true"></script><script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script><style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -112,6 +127,13 @@ column (1 = censored, 0 = observed) alongside the <code>success</code> column.</
     <p>A long-format tibble with columns: system_id, method, count, and
 optionally time, success, and censored.</p>
     </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other data-prep:
+<code><a href="bc_filter_matching.html">bc_filter_matching()</a></code>,
+<code><a href="bc_read_benchmark.html">bc_read_benchmark()</a></code>,
+<code><a href="bc_validate.html">bc_validate()</a></code></p></div>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -139,6 +161,20 @@ optionally time, success, and censored.</p>
 
 
 
+  <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+  <a href="https://antics.turtletech.us/share/cdf1b7db-7ec5-41bc-ae21-074c51a82dcd" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://scimap.rgoswami.me/reports/bayescomp#adoption" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://scimap.rgoswami.me/reports/bayescomp#citation" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://snapper.turtletech.us/community/" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <button type="button" class="sembr-toggle" aria-pressed="false">
+    One sentence per line <span class="sembr-state">off</span>
+  </button>
+  <a class="external-link service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+</div>
 
 
   </body></html>

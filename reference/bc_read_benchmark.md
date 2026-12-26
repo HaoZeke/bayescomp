@@ -54,6 +54,13 @@ bc_read_benchmark(
 
 A tibble. For wide format, columns are standardized but not yet pivoted.
 
+## See also
+
+Other data-prep:
+[`bc_filter_matching()`](https://haozeke.github.io/bayescomp/reference/bc_filter_matching.md),
+[`bc_pivot_long()`](https://haozeke.github.io/bayescomp/reference/bc_pivot_long.md),
+[`bc_validate()`](https://haozeke.github.io/bayescomp/reference/bc_validate.md)
+
 ## Examples
 
 ``` r

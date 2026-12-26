@@ -48,12 +48,18 @@ bc_fit_suite(
 
 A named list of `brmsfit` objects.
 
+## See also
+
+Other fitting:
+[`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md),
+[`bc_fit_design()`](https://haozeke.github.io/bayescomp/reference/bc_fit_design.md)
+
 ## Examples
 
 ``` r
 # \donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
-models <- bc_fit_suite(data, count_col = "count",
+models <- bc_fit_suite(data, count_col = "count", cores = 2,
   time_col = NULL, success_col = NULL)
 #> Fitting count model...
 #> cmdstanr not found, falling back to rstan backend.

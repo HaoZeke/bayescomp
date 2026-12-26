@@ -67,6 +67,13 @@ bc_pivot_long(
 A long-format tibble with columns: system_id, method, count, and
 optionally time, success, and censored.
 
+## See also
+
+Other data-prep:
+[`bc_filter_matching()`](https://haozeke.github.io/bayescomp/reference/bc_filter_matching.md),
+[`bc_read_benchmark()`](https://haozeke.github.io/bayescomp/reference/bc_read_benchmark.md),
+[`bc_validate()`](https://haozeke.github.io/bayescomp/reference/bc_validate.md)
+
 ## Examples
 
 ``` r

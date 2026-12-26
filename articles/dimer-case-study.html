@@ -10,7 +10,22 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Multi-Method Comparison with Dimer Rotation">
-<script defer src="https://antics-api.turtletech.us/antics.js" data-token="5ade7d76d9a14f31b27cd6f82a709570"></script>
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="5ade7d76d9a14f31b27cd6f82a709570" data-errors="true"></script><script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script><style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -67,31 +82,22 @@
 
     
     
+<!-- Edit the source in org/ and run bash scripts/vignettes.sh. -->
 <div class="section level2">
-<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+<h2 id="compare-optimizers-with-and-without-rotation-removal">Compare optimizers with and without rotation removal<a class="anchor" aria-label="anchor" href="#compare-optimizers-with-and-without-rotation-removal"></a>
 </h2>
-<p>This vignette analyses the dimer rotation benchmark, which compares
-four optimization methods for the initial dimer rotation step in
-transition-state searches. The data set has three response variables
-(force/energy call counts, wall-clock time, and binary success), making
-it a good test case for <code><a href="../reference/bc_fit_suite.html">bc_fit_suite()</a></code>.</p>
-<p>It also demonstrates two features that go beyond the basic
-<code><a href="../reference/bc_fit.html">bc_fit()</a></code> workflow:</p>
-<ol style="list-style-type: decimal">
-<li>
-<code><a href="../reference/bc_fit_design.html">bc_fit_design()</a></code> for factorial designs with interaction
-terms</li>
-<li>
-<code><a href="../reference/bc_pairwise_contrasts.html">bc_pairwise_contrasts()</a></code> for all-pairs comparisons when
-there are more than two methods</li>
-</ol>
+<p>The dimer rotation benchmark records four runs for each of 500
+systems. Each run pairs one optimizer with one setting for rotation
+removal. Use the four method labels to compare each alternative with the
+same reference. Use a factorial model to ask whether the effect of
+rotation removal depends on the optimizer.</p>
 </div>
 <div class="section level2">
-<h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
+<h2 id="read-the-data">Read the data<a class="anchor" aria-label="anchor" href="#read-the-data"></a>
 </h2>
-<p>The dimer rotation benchmark ships with bayescomp. Unlike the Baker
-data, it is already in long format: one row per system-method
-observation.</p>
+<p>Each row holds one run. The file contains 2,000 rows, with 500 per
+method. The fits below use all four methods. Set up CmdStan as described
+in the getting started vignette before running the fitting blocks.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/HaoZeke/bayescomp" class="external-link">bayescomp</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
@@ -124,32 +130,44 @@ observation.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 2_singlets cg_no        269    <span style="text-decoration: underline;">1</span>094. True    GOOD              </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 4 more variables: rmsd_init_saddle &lt;dbl&gt;, barrier &lt;dbl&gt;, mol_id &lt;int&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   spin &lt;chr&gt;</span></span></span></code></pre></div>
-<p>The columns are:</p>
-<ul>
-<li>
-<code>system_id</code> – identifier combining molecule index and
-spin state</li>
-<li>
-<code>method</code> – one of <code>cg_no</code>,
-<code>cg_yes</code>, <code>lbfgs_no</code>, <code>lbfgs_yes</code>
-(conjugate-gradient or L-BFGS optimizer, with or without rotation
-removal)</li>
-<li>
-<code>pes_calls</code> – number of potential energy surface
-evaluations (count)</li>
-<li>
-<code>tot_time</code> – wall-clock time in seconds (positive
-continuous)</li>
-<li>
-<code>success</code> – logical success flag derived from
-<code>termination_status</code>
-</li>
-<li>
-<code>mol_id</code> – molecule index (grouping variable)</li>
-<li>
-<code>spin</code> – spin state (doublets or singlets)</li>
-</ul>
+<p><code>system_id</code> combines the molecule index
+(<code>mol_id</code>) and spin state (<code>spin</code>). Each
+<code>method</code> label identifies an optimizer and its rotation
+setting. <code>pes_calls</code> counts evaluations of the potential
+energy surface. <code>tot_time</code> gives the elapsed time in
+seconds.</p>
+<p>Check what the file records when a run fails.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">bench</span>, <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">termination_status</span>, <span class="va">success</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                     success</span></span>
+<span><span class="co">#&gt; termination_status   False True</span></span>
+<span><span class="co">#&gt;   BAD_HIGH_ENERGY        8    0</span></span>
+<span><span class="co">#&gt;   BAD_MAX_ITERATIONS    25    0</span></span>
+<span><span class="co">#&gt;   GOOD                   0 1906</span></span>
+<span><span class="co">#&gt;   not set               54    0</span></span>
+<span><span class="co">#&gt;   OPTIMIZER_ERROR        7    0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">bench</span>, <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">success</span>, zero_calls <span class="op">=</span> <span class="va">pes_calls</span> <span class="op">==</span> <span class="fl">0</span>,</span>
+<span>                  zero_time <span class="op">=</span> <span class="va">tot_time</span> <span class="op">==</span> <span class="fl">0</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; , , zero_time = FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;        zero_calls</span></span>
+<span><span class="co">#&gt; success FALSE TRUE</span></span>
+<span><span class="co">#&gt;   False     0    0</span></span>
+<span><span class="co">#&gt;   True   1906    0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; , , zero_time = TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;        zero_calls</span></span>
+<span><span class="co">#&gt; success FALSE TRUE</span></span>
+<span><span class="co">#&gt;   False     0   94</span></span>
+<span><span class="co">#&gt;   True      0    0</span></span></code></pre></div>
+<p>The 1,906 successful runs have positive counts and times. The 94
+unsuccessful runs have zero in both columns, including the 25 that
+reached the iteration limit. Those zeros cannot tell us how many calls
+the attempts cost. Keep all 2,000 rows and read the count estimates
+alongside the probability of success. A low recorded mean can reflect
+more failures.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bench</span><span class="op">$</span><span class="va">method</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>  <span class="va">bench</span><span class="op">$</span><span class="va">method</span>,</span>
 <span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cg_no"</span>, <span class="st">"cg_yes"</span>, <span class="st">"lbfgs_no"</span>, <span class="st">"lbfgs_yes"</span><span class="op">)</span></span>
@@ -165,7 +183,7 @@ rotation removal), against which all other methods are compared.</p>
 <div class="section level2">
 <h2 id="validate-the-data">Validate the data<a class="anchor" aria-label="anchor" href="#validate-the-data"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_validate.html">bc_validate</a></span><span class="op">(</span></span>
 <span>  <span class="va">bench</span>,</span>
 <span>  count_col  <span class="op">=</span> <span class="st">"pes_calls"</span>,</span>
@@ -178,8 +196,9 @@ rotation removal), against which all other methods are compared.</p>
 </h2>
 <p>For a first pass, you can use <code><a href="../reference/bc_fit.html">bc_fit()</a></code> with the count
 response:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_simple</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_fit.html">bc_fit</a></span><span class="op">(</span></span>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="st">"models"</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">fit_simple</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_fit.html">bc_fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">bench</span>,</span>
 <span>  response    <span class="op">=</span> <span class="st">"pes_calls"</span>,</span>
 <span>  method_col  <span class="op">=</span> <span class="st">"method"</span>,</span>
@@ -189,18 +208,15 @@ response:</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/bc_summarize_effects.html">bc_summarize_effects</a></span><span class="op">(</span><span class="va">fit_simple</span><span class="op">)</span></span></code></pre></div>
-<p>This gives you percentage change estimates for each method relative
-to <code>cg_no</code>. However, the four methods form a 2x2 factorial
-design (optimizer x rotation removal), and <code><a href="../reference/bc_fit.html">bc_fit()</a></code> treats
-them as four independent levels. To test the interaction between
-optimizer choice and rotation removal, you need
-<code><a href="../reference/bc_fit_design.html">bc_fit_design()</a></code>.</p>
+<p>This fit estimates the percentage change in the expected count for
+each alternative relative to <code>cg_no</code>. The next fit instead
+names each factor and their interaction.</p>
 </div>
 <div class="section level2">
 <h2 id="factorial-design-with-bc_fit_design">Factorial design with bc_fit_design()<a class="anchor" aria-label="anchor" href="#factorial-design-with-bc_fit_design"></a>
 </h2>
 <p>First, create the factorial columns from the method labels:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bench</span> <span class="op">&lt;-</span> <span class="va">bench</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    optimizer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
@@ -214,7 +230,7 @@ optimizer choice and rotation removal, you need
 <span>  <span class="op">)</span></span></code></pre></div>
 <p>Now specify the interaction formula using
 <code><a href="https://paulbuerkner.com/brms/reference/brmsformula.html" class="external-link">brms::bf()</a></code>:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/paul-buerkner/brms" class="external-link">brms</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">design_formula</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsformula.html" class="external-link">bf</a></span><span class="op">(</span></span>
@@ -227,11 +243,14 @@ optimizer choice and rotation removal, you need
 <span>  family  <span class="op">=</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">negbinomial</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span>,</span>
 <span>  file    <span class="op">=</span> <span class="st">"models/idrot_design"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The interaction term <code>optimizer:rotation_removal</code> tells us
-whether the benefit of rotation removal depends on which optimizer you
-use (or vice versa).</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_summarize_effects.html">bc_summarize_effects</a></span><span class="op">(</span><span class="va">fit_design</span><span class="op">)</span></span></code></pre></div>
+<p>With the levels above, the coefficient for rotation removal measures
+its effect with CG on the log scale. The interaction coefficient
+measures how much that log effect changes with L-BFGS. Inspect the
+coefficient table for the interaction. The method summary looks for main
+effects that start with the method column name.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/fixed.effects.html" class="external-link">fixef</a></span><span class="op">(</span><span class="va">fit_design</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/bc_summarize_effects.html">bc_summarize_effects</a></span><span class="op">(</span><span class="va">fit_design</span>, method_col <span class="op">=</span> <span class="st">"optimizer"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="nested-random-effects">Nested random effects<a class="anchor" aria-label="anchor" href="#nested-random-effects"></a>
@@ -240,7 +259,7 @@ use (or vice versa).</p>
 (<code>mol_id</code>) is tested in two spin states (<code>spin</code>),
 creating the <code>system_id = mol_id:spin</code> compound key. You can
 model this explicitly:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nested_formula</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsformula.html" class="external-link">bf</a></span><span class="op">(</span></span>
 <span>  <span class="va">pes_calls</span> <span class="op">~</span> <span class="va">optimizer</span> <span class="op">*</span> <span class="va">rotation_removal</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">mol_id</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">mol_id</span><span class="op">:</span><span class="va">spin</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -251,30 +270,34 @@ model this explicitly:</p>
 <span>  family  <span class="op">=</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">negbinomial</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span>,</span>
 <span>  file    <span class="op">=</span> <span class="st">"models/idrot_nested"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>This partitions variance into molecule-level and spin-state-level
-components. Use <code><a href="../reference/bc_loo_compare.html">bc_loo_compare()</a></code> to check whether the
-nested structure improves prediction (see the model-selection
-vignette).</p>
+<p>This partitions the variation between molecules and between spin
+states within a molecule. Inspect the diagnostics before interpreting
+the variance components.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_check_convergence.html">bc_check_convergence</a></span><span class="op">(</span><span class="va">fit_nested</span><span class="op">)</span></span>
+<span><span class="va">check</span><span class="op">$</span><span class="va">problems</span></span></code></pre></div>
+<p>For example, a bulk effective sample size below 400 for
+<code>sd_mol_id__Intercept</code> warns that the chains supply too
+little information about the spread between molecules. Resolve any
+sampling problems before comparing predictions with
+<code><a href="../reference/bc_loo_compare.html">bc_loo_compare()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="fitting-a-suite-of-models">Fitting a suite of models<a class="anchor" aria-label="anchor" href="#fitting-a-suite-of-models"></a>
 </h2>
-<p>When your data includes count, time, and success columns,
-<code><a href="../reference/bc_fit_suite.html">bc_fit_suite()</a></code> fits a separate model for each, using the
-appropriate family automatically:</p>
-<ul>
-<li>Negative binomial for <code>pes_calls</code> (counts)</li>
-<li>Gamma for <code>tot_time</code> (positive continuous)</li>
-<li>Bernoulli for <code>success</code> (binary)</li>
-</ul>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Ensure the success column is properly coded</span></span>
-<span><span class="va">bench</span><span class="op">$</span><span class="va">success_bin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">bench</span><span class="op">$</span><span class="va">success</span> <span class="op">==</span> <span class="st">"True"</span> <span class="op">|</span> <span class="va">bench</span><span class="op">$</span><span class="va">success</span> <span class="op">==</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<p>The negative binomial model accepts zero counts. A Gamma model needs
+strictly positive times. Set <code>time_col = NULL</code> for this file
+to fit counts and success on the same 2,000 rows. A count slope
+describes a log ratio of expected recorded calls. A success slope
+describes a log odds ratio.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bench</span><span class="op">$</span><span class="va">success_bin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">as.logical</a></span><span class="op">(</span><span class="va">bench</span><span class="op">$</span><span class="va">success</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">bench</span><span class="op">$</span><span class="va">success_bin</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">suite</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_fit_suite.html">bc_fit_suite</a></span><span class="op">(</span></span>
 <span>  <span class="va">bench</span>,</span>
 <span>  count_col   <span class="op">=</span> <span class="st">"pes_calls"</span>,</span>
-<span>  time_col    <span class="op">=</span> <span class="st">"tot_time"</span>,</span>
+<span>  time_col    <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  success_col <span class="op">=</span> <span class="st">"success_bin"</span>,</span>
 <span>  method_col  <span class="op">=</span> <span class="st">"method"</span>,</span>
 <span>  system_col  <span class="op">=</span> <span class="st">"system_id"</span>,</span>
@@ -282,42 +305,66 @@ appropriate family automatically:</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">suite</span><span class="op">)</span></span></code></pre></div>
-<p>Expected output:</p>
-<pre><code>[1] "count" "time" "success"</code></pre>
-<p>Each element is a <code>brmsfit</code> object. You can extract
-effects from each:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>The two list entries identify the fitted responses.</p>
+<pre><code>[1] "count" "success"</code></pre>
+<p>Each entry is a <code>brmsfit</code> object. Inspect both sets of
+effects.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">suite</span>, <span class="va">bc_summarize_effects</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="check-elapsed-times-before-fitting">Check elapsed times before fitting<a class="anchor" aria-label="anchor" href="#check-elapsed-times-before-fitting"></a>
+</h3>
+<p>With a separate table of measured times for every attempt, check the
+values before requesting a Gamma model. The function below keeps the
+same method and system columns. It uses a separate cache prefix for the
+new measurements.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_elapsed</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">timed</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric</a></span><span class="op">(</span><span class="va">timed</span><span class="op">$</span><span class="va">tot_time</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">timed</span><span class="op">$</span><span class="va">tot_time</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span>,</span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">timed</span><span class="op">$</span><span class="va">tot_time</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">timed</span><span class="op">$</span><span class="va">tot_time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/bc_fit_suite.html">bc_fit_suite</a></span><span class="op">(</span></span>
+<span>    <span class="va">timed</span>, count_col <span class="op">=</span> <span class="cn">NULL</span>, time_col <span class="op">=</span> <span class="st">"tot_time"</span>, success_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>    method_col <span class="op">=</span> <span class="st">"method"</span>, system_col <span class="op">=</span> <span class="st">"system_id"</span>,</span>
+<span>    file_prefix <span class="op">=</span> <span class="st">"models/idrot_measured"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">bench</span><span class="op">$</span><span class="va">tot_time</span> <span class="op">&lt;=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 94</span></span></code></pre></div>
+<p>The check finds 94 nonpositive values in the supplied data. Call
+<code>fit_elapsed(timed)$time</code> only with complete, positive
+measurements. Restricting the file to successes would answer a different
+question about time conditional on success.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="pairwise-contrasts">Pairwise contrasts<a class="anchor" aria-label="anchor" href="#pairwise-contrasts"></a>
 </h2>
-<p>With four methods, there are six pairwise comparisons.
-<code><a href="../reference/bc_pairwise_contrasts.html">bc_pairwise_contrasts()</a></code> uses the marginaleffects package to
-compute all of them from a single fitted model.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/bc_pairwise_contrasts.html">bc_pairwise_contrasts()</a></code> uses
+<code>marginaleffects</code> and <code>collapse</code>. Use
+<code>install.packages(c("marginaleffects", "collapse"))</code> if
+needed. With <code>cg_no</code> as the first factor level, the default
+comparison gives three rows, one for each other level against
+<code>cg_no</code>.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">contrasts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_pairwise_contrasts.html">bc_pairwise_contrasts</a></span><span class="op">(</span><span class="va">suite</span><span class="op">$</span><span class="va">count</span>, method_col <span class="op">=</span> <span class="st">"method"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">contrasts</span><span class="op">)</span></span></code></pre></div>
-<p>Expected output (values are illustrative):</p>
-<pre><code># A tibble: 6 x 5
-  contrast             estimate  lower  upper formatted
-  &lt;chr&gt;                   &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt;
-1 cg_yes - cg_no         -85.2 -142.3  -28.1 -85.20 [-142.30, -28.10]
-2 lbfgs_no - cg_no       -62.4 -118.7   -6.1 -62.40 [-118.70, -6.10]
-3 lbfgs_yes - cg_no     -120.6 -176.9  -64.3 -120.60 [-176.90, -64.30]
-4 lbfgs_no - cg_yes       22.8  -33.5   79.1 22.80 [-33.50, 79.10]
-5 lbfgs_yes - cg_yes     -35.4  -91.7   20.9 -35.40 [-91.70, 20.90]
-6 lbfgs_yes - lbfgs_no   -58.2 -114.5   -1.9 -58.20 [-114.50, -1.90]</code></pre>
-<p>Contrasts whose credible intervals exclude zero provide strong
-evidence of a difference. Contrasts that span zero are inconclusive at
-the chosen credibility level.</p>
+<p>Read the sign in the order shown by the <code>contrast</code> column.
+For <code>cg_yes - cg_no</code>, a negative value means fewer expected
+calls with rotation removal. The result is a difference in expected
+calls. The effect summary for the log-link model reports a percentage
+change.</p>
+<p>The <code>lower</code> and <code>upper</code> columns mark the ends
+of the credible interval. If the interval covers zero, the posterior
+admits differences of either sign. The table does not give a direct
+comparison of <code>lbfgs_yes</code> with <code>lbfgs_no</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="plotting-contrasts">Plotting contrasts<a class="anchor" aria-label="anchor" href="#plotting-contrasts"></a>
 </h2>
 <p>The contrast plot is a horizontal pointrange chart with a vertical
 dashed line at zero:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_plot_contrasts.html">bc_plot_contrasts</a></span><span class="op">(</span><span class="va">contrasts</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -375,15 +422,17 @@ fitting</li>
 <code><a href="../reference/bc_fit_design.html">bc_fit_design()</a></code> with <code><a href="https://paulbuerkner.com/brms/reference/brmsformula.html" class="external-link">brms::bf()</a></code> for
 factorial interaction models</li>
 <li>
-<code><a href="../reference/bc_fit_suite.html">bc_fit_suite()</a></code> to fit count, time, and success models
-in one call</li>
+<code><a href="../reference/bc_fit_suite.html">bc_fit_suite()</a></code> to fit counts and success on the same
+rows</li>
 <li>
-<code><a href="../reference/bc_pairwise_contrasts.html">bc_pairwise_contrasts()</a></code> for all-pairs method
-comparisons</li>
+<code><a href="../reference/bc_pairwise_contrasts.html">bc_pairwise_contrasts()</a></code> for comparisons with the
+reference method</li>
 <li>
 <code><a href="../reference/bc_plot_contrasts.html">bc_plot_contrasts()</a></code> for visualizing pairwise
 differences</li>
 </ul>
+<p><a href="https://github.com/HaoZeke/bayescomp/blob/main/org/dimer-case-study.org" class="external-link">Org
+source for this guide</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -404,6 +453,20 @@ differences</li>
 
 
 
+  <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+  <a href="https://antics.turtletech.us/share/cdf1b7db-7ec5-41bc-ae21-074c51a82dcd" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://scimap.rgoswami.me/reports/bayescomp#adoption" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://scimap.rgoswami.me/reports/bayescomp#citation" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://snapper.turtletech.us/community/" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <button type="button" class="sembr-toggle" aria-pressed="false">
+    One sentence per line <span class="sembr-state">off</span>
+  </button>
+  <a class="external-link service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+</div>
 
 
   </body>

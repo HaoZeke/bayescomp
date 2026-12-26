@@ -26,11 +26,17 @@ bc_effect_table(model, ...)
 
 A data frame with columns: Effect, Median, `95% CrI`.
 
+## See also
+
+Other effects:
+[`bc_pairwise_contrasts()`](https://haozeke.github.io/bayescomp/reference/bc_pairwise_contrasts.md),
+[`bc_summarize_effects()`](https://haozeke.github.io/bayescomp/reference/bc_summarize_effects.md)
+
 ## Examples
 
 ``` r
 # \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #> cmdstanr not found, falling back to rstan backend.
 #> ℹ Count data detected. Using negative binomial (log link).
 #> ℹ Gaussian models produce misleading results for count data.

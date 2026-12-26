@@ -10,7 +10,22 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="NEB Method Comparison">
-<script defer src="https://antics-api.turtletech.us/antics.js" data-token="5ade7d76d9a14f31b27cd6f82a709570"></script>
+<script defer src="https://antics-api.turtletech.us/antics.js" data-token="5ade7d76d9a14f31b27cd6f82a709570" data-errors="true"></script><script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script><style>
+.manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+.manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.manual-services img{max-width:100%;height:auto}
+html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+.manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+.manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.manual-services .service-provider{font-size:.9em;text-decoration:underline}
+@media(max-width:44rem){
+  article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+  :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+  .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+  :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+}
+</style>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -67,20 +82,17 @@
 
     
     
+<!-- Edit the source in org/ and run bash scripts/vignettes.sh. -->
 <div class="section level2">
-<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+<h2 id="compare-call-counts-on-the-baker-systems">Compare call counts on the Baker systems<a class="anchor" aria-label="anchor" href="#compare-call-counts-on-the-baker-systems"></a>
 </h2>
-<p>This vignette reproduces the full Bayesian analysis from the OCI-NEB
-paper, comparing the OCI-NEB method (labelled <code>MMF</code> in the
-data) against the standard CI-NEB method on the Baker benchmark set of
-24 transition-state search problems.</p>
-<p>The analysis covers:</p>
-<ul>
-<li>Data preparation with RMSD spline covariate</li>
-<li>Negative binomial model with shape submodel and censoring</li>
-<li>All six diagnostic plots</li>
-<li>Effect extraction and publication-ready tables</li>
-</ul>
+<p>The Baker file contains paired counts for 24 transition-state search
+problems. Each row records both CI-NEB and OCI-NEB. The suffix
+<code>MMF</code> denotes OCI-NEB. This analysis adds method-specific
+smooth curves to the count model in the getting started vignette.</p>
+<p>Check the data before fitting. Then inspect convergence, predictive
+accuracy and the simulated counts before interpreting method
+effects.</p>
 </div>
 <div class="section level2">
 <h2 id="data-preparation">Data preparation<a class="anchor" aria-label="anchor" href="#data-preparation"></a>
@@ -123,18 +135,29 @@ given string.</p>
 <span>  success_value  <span class="op">=</span> <span class="st">"GOOD"</span>,</span>
 <span>  cens_value     <span class="op">=</span> <span class="st">"BAD_MAX_ITERATIONS"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The RMSD between the initial and final NEB images measures the
-geometric difficulty of the reaction path. This column was already
-pivoted into the long data as <code>RMSD_Init_Final</code>. Verify it is
-present:</p>
+<p>The root mean square displacement (RMSD) between the endpoint
+geometries is recorded for each method. Check the number of rows, their
+termination status and whether any times were recorded.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="st">"RMSD_Init_Final"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">bench_long</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="st">"RMSD_Init_Final"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">bench_long</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">bench_long</span><span class="op">$</span><span class="va">method</span>, <span class="va">bench_long</span><span class="op">$</span><span class="va">censored</span>, useNA <span class="op">=</span> <span class="st">"always"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        </span></span>
+<span><span class="co">#&gt;          0 &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;   CINEB 24    0</span></span>
+<span><span class="co">#&gt;   MMF   24    0</span></span>
+<span><span class="co">#&gt;   &lt;NA&gt;   0    0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">bench_long</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+<p>The file contains 24 observations per method. Every run ended with
+<code>GOOD</code>, so the censoring column marks no censored
+observations. The estimate below describes the supplied counts. A file
+with <code>BAD_MAX_ITERATIONS</code> would also contribute
+right-censored observations.</p>
 </div>
 <div class="section level2">
 <h2 id="model-fitting">Model fitting<a class="anchor" aria-label="anchor" href="#model-fitting"></a>
 </h2>
-<p>The full model specification includes:</p>
+<p>The count model has five components.</p>
 <ul>
 <li>A fixed effect for <code>method</code> (CI-NEB vs OCI-NEB)</li>
 <li>A method-varying thin plate spline on
@@ -146,7 +169,8 @@ differ</li>
 <li>Right-censoring via the <code>censored</code> column</li>
 </ul>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_fit.html">bc_fit</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="st">"models"</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_fit.html">bc_fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">bench_long</span>,</span>
 <span>  response         <span class="op">=</span> <span class="st">"count"</span>,</span>
 <span>  spline_by_method <span class="op">=</span> <span class="st">"RMSD_Init_Final"</span>,</span>
@@ -160,116 +184,107 @@ differ</li>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="diagnostic-1-convergence-check">Diagnostic 1 – Convergence check<a class="anchor" aria-label="anchor" href="#diagnostic-1-convergence-check"></a>
+<h2 id="diagnostic-1--convergence-check">Diagnostic 1. Convergence check<a class="anchor" aria-label="anchor" href="#diagnostic-1--convergence-check"></a>
 </h2>
 <p><code><a href="../reference/bc_check_convergence.html">bc_check_convergence()</a></code> examines Rhat and effective
-sample size (ESS) for every parameter. The thresholds follow current
-best practice: Rhat below 1.01 and bulk ESS above 400.</p>
+sample size (ESS) for the parameters. The package flags Rhat above 1.01
+or bulk ESS below 400.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_check_convergence.html">bc_check_convergence</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="va">conv</span><span class="op">$</span><span class="va">passed</span></span></code></pre></div>
-<p>Expected output:</p>
-<pre><code>v All convergence diagnostics passed (Rhat &lt;= 1.01, ESS &gt;= 400).
-[1] TRUE</code></pre>
-<p>If convergence fails, increase <code>iter</code> or
-<code>adapt_delta</code> (already set to 0.99 by default). Inspect the
-problematic parameters:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>Inspect the extrema and any flagged parameters. Also check the
+sampler messages for divergences before using the estimates.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conv</span><span class="op">$</span><span class="va">problems</span></span>
 <span><span class="va">conv</span><span class="op">$</span><span class="va">max_rhat</span></span>
 <span><span class="va">conv</span><span class="op">$</span><span class="va">min_ess</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="diagnostic-2-loo-cv">Diagnostic 2 – LOO-CV<a class="anchor" aria-label="anchor" href="#diagnostic-2-loo-cv"></a>
+<h2 id="diagnostic-2--loo-cv">Diagnostic 2. LOO-CV<a class="anchor" aria-label="anchor" href="#diagnostic-2--loo-cv"></a>
 </h2>
-<p>Leave-one-out cross-validation via Pareto-smoothed importance
-sampling detects observations that the model struggles to predict.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">loo_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_loo.html">bc_loo</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
-<p>Expected output:</p>
-<pre><code>i LOO-CV: elpd = -283.2
-i Pareto k: 48 good (k &lt;= 0.5), 2 marginal, 0 bad (k &gt; 0.7)</code></pre>
-<p>No observations with Pareto k above 0.7 means the LOO approximation
-is reliable and no refitting is needed.</p>
+<p><code><a href="../reference/bc_loo.html">bc_loo()</a></code> estimates how well a fit predicts a held-out
+observation. Here one observation is one method on one system. The other
+method on that system can still inform the prediction. This score does
+not measure performance on a new system.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">loo_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_loo.html">bc_loo</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="va">loo_result</span><span class="op">$</span><span class="va">estimates</span><span class="op">[</span><span class="st">"elpd_loo"</span>, <span class="op">]</span></span>
+<span><span class="fu">loo</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/loo/reference/pareto-k-diagnostic.html" class="external-link">pareto_k_ids</a></span><span class="op">(</span><span class="va">loo_result</span><span class="op">)</span></span></code></pre></div>
+<p>Check the standard error alongside the expected log predictive
+density. A large Pareto k warns that the importance sampling
+approximation for that observation can be unreliable. The default
+<code>reloo = TRUE</code> allows a refit for problematic observations.
+Read any warnings and check the <a href="https://mc-stan.org/loo/reference/pareto-k-diagnostic.html" class="external-link">Pareto
+k diagnostics</a> before comparing models.</p>
 </div>
 <div class="section level2">
-<h2 id="diagnostic-3-posterior-predictive-checks">Diagnostic 3 – Posterior predictive checks<a class="anchor" aria-label="anchor" href="#diagnostic-3-posterior-predictive-checks"></a>
+<h2 id="diagnostic-3--posterior-predictive-checks">Diagnostic 3. Posterior predictive checks<a class="anchor" aria-label="anchor" href="#diagnostic-3--posterior-predictive-checks"></a>
 </h2>
 <p>Posterior predictive checks compare the observed data distribution
 against data simulated from the fitted model. If the model is
 well-specified, simulated data should look similar to the observed
 data.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_pp_check.html">bc_pp_check</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="va">pp</span><span class="op">$</span><span class="va">density</span></span>
 <span><span class="va">pp</span><span class="op">$</span><span class="va">grouped</span></span></code></pre></div>
-<p>The density overlay (<code>pp$density</code>) shows the observed
-density (dark line) against 50 simulated densities (light lines). Good
-overlap indicates adequate fit.</p>
-<p>The grouped check (<code>pp$grouped</code>) stratifies by method,
-letting you verify that the model captures both CI-NEB and OCI-NEB
-distributions separately.</p>
+<p>Compare the centre, spread and tails of the observed counts with the
+50 simulated samples in <code>pp$density</code>. The grouped intervals
+in <code>pp$grouped</code> can reveal a problem for one method that the
+combined density hides. When the response includes a censoring
+indicator, check the plotting warnings. The predictive plot can omit
+censored observations. The 48 rows here all have observed counts.</p>
 </div>
 <div class="section level2">
-<h2 id="diagnostic-4-loo-pit-qq-plot">Diagnostic 4 – LOO-PIT QQ plot<a class="anchor" aria-label="anchor" href="#diagnostic-4-loo-pit-qq-plot"></a>
+<h2 id="diagnostic-4--loo-pit-qq-plot">Diagnostic 4. LOO-PIT QQ plot<a class="anchor" aria-label="anchor" href="#diagnostic-4--loo-pit-qq-plot"></a>
 </h2>
-<p>The LOO-PIT (Probability Integral Transform) plot assesses
-calibration. If the model is well-calibrated, the LOO-PIT values follow
-a uniform distribution, and the QQ plot falls along the diagonal.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>The quantile plot compares leave-one-out probability integral
+transform values with uniform quantiles. Inspect departures from the
+diagonal. With integer observations the predictive distribution has
+jumps, so read this plot alongside the count and interval checks.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_plot_loo_pit.html">bc_plot_loo_pit</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">loo_result</span>, y <span class="op">=</span> <span class="va">bench_long</span><span class="op">$</span><span class="va">count</span><span class="op">)</span></span></code></pre></div>
-<p>Deviations from the diagonal indicate systematic miscalibration. A
-concave pattern (points above the line on the left, below on the right)
-suggests the model is overdispersed relative to the data.</p>
 </div>
 <div class="section level2">
-<h2 id="diagnostic-5-posterior-predictive-density">Diagnostic 5 – Posterior predictive density<a class="anchor" aria-label="anchor" href="#diagnostic-5-posterior-predictive-density"></a>
+<h2 id="diagnostic-5--posterior-predictive-density">Diagnostic 5. Posterior predictive density<a class="anchor" aria-label="anchor" href="#diagnostic-5--posterior-predictive-density"></a>
 </h2>
 <p>The standalone PP density plot uses <code><a href="../reference/theme_bayescomp.html">theme_bayescomp()</a></code>
 styling:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_plot_pp.html">bc_plot_pp</a></span><span class="op">(</span><span class="va">fit</span>, ndraws <span class="op">=</span> <span class="fl">50</span>, type <span class="op">=</span> <span class="st">"dens_overlay"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="diagnostic-6-shape-parameter-comparison">Diagnostic 6 – Shape parameter comparison<a class="anchor" aria-label="anchor" href="#diagnostic-6-shape-parameter-comparison"></a>
+<h2 id="diagnostic-6--shape-parameter-comparison">Diagnostic 6. Shape parameter comparison<a class="anchor" aria-label="anchor" href="#diagnostic-6--shape-parameter-comparison"></a>
 </h2>
 <p>For negative binomial models with <code>model_shape = TRUE</code>,
 the shape parameter captures overdispersion. Lower shape means more
 overdispersion (more variance relative to the mean).</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_plot_shape.html">bc_plot_shape</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
-<p>This density plot shows the posterior distribution of the log-scale
-shape parameter for each method. If the two densities are
-well-separated, the methods have genuinely different variance
-structures.</p>
+<p>The horizontal axis shows the log of the shape parameter. For the
+same expected count, smaller values imply more dispersion. Compare the
+widths of the two posterior densities as well as their centres.</p>
 </div>
 <div class="section level2">
 <h2 id="effect-extraction">Effect extraction<a class="anchor" aria-label="anchor" href="#effect-extraction"></a>
 </h2>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">effects</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_summarize_effects.html">bc_summarize_effects</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">effects</span><span class="op">)</span></span></code></pre></div>
-<p>Expected output:</p>
-<pre><code># A tibble: 3 x 5
-  effect_type                      median  lower  upper formatted
-  &lt;chr&gt;                             &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt;
-1 Expected Response (Baseline)     551.   331.   917.   551.23 [330.65, 917.42]
-2 Multiplicative Factor (MMF)        0.54   0.45   0.63 0.54 [0.45, 0.63]
-3 Percentage Change (MMF)          -46.4  -54.6  -36.7  -46.41 [-54.62, -36.73]</code></pre>
-<p>The headline result: OCI-NEB requires 46.4% fewer force/energy
-evaluations than CI-NEB (95% CrI: [-54.6%, -36.7%]).</p>
+<p><code><a href="../reference/bc_summarize_effects.html">bc_summarize_effects()</a></code> transforms the fixed method
+coefficient to a multiplier and a percentage change. The model also has
+a different smooth curve for each method. The coefficient alone cannot
+describe the contrast at every RMSD. Use the conditional plot below to
+inspect differences over the observed range.</p>
 </div>
 <div class="section level2">
 <h2 id="publication-table">Publication table<a class="anchor" aria-label="anchor" href="#publication-table"></a>
 </h2>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_effect_table.html">bc_effect_table</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
-<pre><code># A tibble: 3 x 3
-  Effect                           Median  `95% CrI`
-  &lt;chr&gt;                            &lt;chr&gt;   &lt;chr&gt;
-1 Expected Response (Baseline)     551.23  [330.65, 917.42]
-2 Multiplicative Factor (MMF)      0.54    [0.45, 0.63]
-3 Percentage Change (MMF)          -46.4%  [-54.6%, -36.7%]</code></pre>
+<p>The table formats the same posterior summaries. Keep the model
+formula with the table so readers can distinguish these estimates from
+those of the simpler count model.</p>
 </div>
 <div class="section level2">
 <h2 id="forest-plot">Forest plot<a class="anchor" aria-label="anchor" href="#forest-plot"></a>
@@ -277,7 +292,7 @@ evaluations than CI-NEB (95% CrI: [-54.6%, -36.7%]).</p>
 <p>The forest plot provides a visual summary of the percentage change
 with credible intervals. A vertical dashed line at zero marks no
 effect.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_plot_forest.html">bc_plot_forest</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -286,7 +301,7 @@ effect.</p>
 <p>The conditional effects plot shows predicted counts as a function of
 the RMSD covariate, with separate curves for each method and raw data
 points overlaid.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bc_plot_conditional.html">bc_plot_conditional</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  effects      <span class="op">=</span> <span class="st">"RMSD_Init_Final:method"</span>,</span>
@@ -294,40 +309,46 @@ points overlaid.</p>
 <span>  response_col <span class="op">=</span> <span class="st">"count"</span>,</span>
 <span>  log_y        <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Both methods show increasing call counts with RMSD (harder reactions
-need more iterations), but OCI-NEB’s curve is consistently lower. The
-gap widens for high-RMSD systems, where OCI-NEB’s advantage is most
-pronounced.</p>
+<p>Use the observed points to see where the data support each curve.
+Predictions outside a method’s observed RMSD range require
+extrapolation.</p>
 </div>
 <div class="section level2">
-<h2 id="time-analysis">Time analysis<a class="anchor" aria-label="anchor" href="#time-analysis"></a>
+<h2 id="check-for-elapsed-times">Check for elapsed times<a class="anchor" aria-label="anchor" href="#check-for-elapsed-times"></a>
 </h2>
-<p>You can also model wall-clock time using a Gamma family:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_time</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bc_fit.html">bc_fit</a></span><span class="op">(</span></span>
-<span>  <span class="va">bench_long</span>,</span>
-<span>  response  <span class="op">=</span> <span class="st">"time"</span>,</span>
-<span>  family    <span class="op">=</span> <span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">brmsfamily</a></span><span class="op">(</span><span class="st">"Gamma"</span>, link <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span>,</span>
-<span>  file      <span class="op">=</span> <span class="st">"models/baker_time"</span></span>
-<span><span class="op">)</span></span>
+<p>The two timing columns in the Baker CSV are empty. The data support a
+comparison of call counts, with no measured wall-clock speedup. Use the
+following check on a table with recorded times before fitting a Gamma
+model. The dimer rotation guide shows how to spot zero times in a file
+that also contains positive measurements.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_times</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">timed</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">is.numeric</a></span><span class="op">(</span><span class="va">timed</span><span class="op">$</span><span class="va">time</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">timed</span><span class="op">$</span><span class="va">time</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span>,</span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">timed</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">timed</span><span class="op">$</span><span class="va">time</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/bc_fit.html">bc_fit</a></span><span class="op">(</span><span class="va">timed</span>, response <span class="op">=</span> <span class="st">"time"</span>,</span>
+<span>         family <span class="op">=</span> <span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">brmsfamily</a></span><span class="op">(</span><span class="st">"Gamma"</span>, link <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span>,</span>
+<span>         file <span class="op">=</span> <span class="st">"models/baker_time"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/bc_summarize_effects.html">bc_summarize_effects</a></span><span class="op">(</span><span class="va">fit_time</span><span class="op">)</span></span></code></pre></div>
-<p>The Gamma family is appropriate for positive continuous data with
-right skew, which is typical of computation times.</p>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">bench_long</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>For a complete table named <code>timed</code>, run
+<code>fit_time &lt;- fit_times(timed)</code> and inspect
+<code>bc_summarize_effects(fit_time)</code>. Use a new cache file when
+the data change.</p>
 </div>
 <div class="section level2">
 <h2 id="summary-of-diagnostics">Summary of diagnostics<a class="anchor" aria-label="anchor" href="#summary-of-diagnostics"></a>
 </h2>
 <table class="table">
 <colgroup>
-<col width="32%">
-<col width="34%">
 <col width="33%">
+<col width="28%">
+<col width="38%">
 </colgroup>
 <thead><tr class="header">
 <th>Diagnostic</th>
 <th>What it checks</th>
-<th>Pass criterion</th>
+<th>Inspect</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -338,7 +359,7 @@ right skew, which is typical of computation times.</p>
 <tr class="even">
 <td><code><a href="../reference/bc_loo.html">bc_loo()</a></code></td>
 <td>Predictive accuracy</td>
-<td>No Pareto k &gt; 0.7</td>
+<td>Pareto k and refits</td>
 </tr>
 <tr class="odd">
 <td><code><a href="../reference/bc_pp_check.html">bc_pp_check()</a></code></td>
@@ -362,6 +383,8 @@ right skew, which is typical of computation times.</p>
 </tr>
 </tbody>
 </table>
+<p><a href="https://github.com/HaoZeke/bayescomp/blob/main/org/neb-case-study.org" class="external-link">Org
+source for this guide</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -382,6 +405,20 @@ right skew, which is typical of computation times.</p>
 
 
 
+  <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+  <a href="https://antics.turtletech.us/share/cdf1b7db-7ec5-41bc-ae21-074c51a82dcd" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://scimap.rgoswami.me/reports/bayescomp#adoption" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://scimap.rgoswami.me/reports/bayescomp#citation" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a href="https://snapper.turtletech.us/community/" class="external-link">
+    <img src="https://haozeke.github.io/bayescomp/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer"></a>
+  <button type="button" class="sembr-toggle" aria-pressed="false">
+    One sentence per line <span class="sembr-state">off</span>
+  </button>
+  <a class="external-link service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+</div>
 
 
   </body>

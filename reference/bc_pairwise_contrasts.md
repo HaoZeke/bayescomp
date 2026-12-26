@@ -1,7 +1,9 @@
 # Pairwise method contrasts
 
-Computes all pairwise comparisons between method levels using posterior
-draws. Requires the `marginaleffects` package.
+Computes average differences in predicted responses from posterior
+draws. With a factor, each alternative is compared to the reference
+level. For four levels this gives three contrasts. Install both
+`marginaleffects` and `collapse` to use this function.
 
 ## Usage
 
@@ -27,11 +29,17 @@ bc_pairwise_contrasts(model, method_col = "method", width = 0.95)
 
 A tibble with columns: contrast, estimate, lower, upper, formatted.
 
+## See also
+
+Other effects:
+[`bc_effect_table()`](https://haozeke.github.io/bayescomp/reference/bc_effect_table.md),
+[`bc_summarize_effects()`](https://haozeke.github.io/bayescomp/reference/bc_summarize_effects.md)
+
 ## Examples
 
 ``` r
 # \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #> cmdstanr not found, falling back to rstan backend.
 #> ℹ Count data detected. Using negative binomial (log link).
 #> ℹ Gaussian models produce misleading results for count data.

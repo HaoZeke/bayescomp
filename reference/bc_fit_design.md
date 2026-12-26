@@ -74,13 +74,19 @@ bc_fit_design(
 
 A `brmsfit` object.
 
+## See also
+
+Other fitting:
+[`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md),
+[`bc_fit_suite()`](https://haozeke.github.io/bayescomp/reference/bc_fit_suite.md)
+
 ## Examples
 
 ``` r
 # \donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
 formula <- brms::bf(count ~ method + (1 | system_id))
-model <- bc_fit_design(data, formula = formula)
+model <- bc_fit_design(data, formula = formula, cores = 2)
 #> cmdstanr not found, falling back to rstan backend.
 #> ℹ Count data detected. Using negative binomial (log link).
 #> ℹ Gaussian models produce misleading results for count data.

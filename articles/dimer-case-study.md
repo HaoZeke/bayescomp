@@ -1,28 +1,18 @@
 # Multi-Method Comparison with Dimer Rotation
 
-## Overview
+## Compare optimizers with and without rotation removal
 
-This vignette analyses the dimer rotation benchmark, which compares four
-optimization methods for the initial dimer rotation step in
-transition-state searches. The data set has three response variables
-(force/energy call counts, wall-clock time, and binary success), making
-it a good test case for
-[`bc_fit_suite()`](https://haozeke.github.io/bayescomp/reference/bc_fit_suite.md).
+The dimer rotation benchmark records four runs for each of 500 systems.
+Each run pairs one optimizer with one setting for rotation removal. Use
+the four method labels to compare each alternative with the same
+reference. Use a factorial model to ask whether the effect of rotation
+removal depends on the optimizer.
 
-It also demonstrates two features that go beyond the basic
-[`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md)
-workflow:
+## Read the data
 
-1.  [`bc_fit_design()`](https://haozeke.github.io/bayescomp/reference/bc_fit_design.md)
-    for factorial designs with interaction terms
-2.  [`bc_pairwise_contrasts()`](https://haozeke.github.io/bayescomp/reference/bc_pairwise_contrasts.md)
-    for all-pairs comparisons when there are more than two methods
-
-## Data
-
-The dimer rotation benchmark ships with bayescomp. Unlike the Baker
-data, it is already in long format: one row per system-method
-observation.
+Each row holds one run. The file contains 2,000 rows, with 500 per
+method. The fits below use all four methods. Set up CmdStan as described
+in the getting started vignette before running the fitting blocks.
 
 ``` r
 
@@ -62,17 +52,46 @@ head(bench)
 #> #   spin <chr>
 ```
 
-The columns are:
+`system_id` combines the molecule index (`mol_id`) and spin state
+(`spin`). Each `method` label identifies an optimizer and its rotation
+setting. `pes_calls` counts evaluations of the potential energy surface.
+`tot_time` gives the elapsed time in seconds.
 
-- `system_id` – identifier combining molecule index and spin state
-- `method` – one of `cg_no`, `cg_yes`, `lbfgs_no`, `lbfgs_yes`
-  (conjugate-gradient or L-BFGS optimizer, with or without rotation
-  removal)
-- `pes_calls` – number of potential energy surface evaluations (count)
-- `tot_time` – wall-clock time in seconds (positive continuous)
-- `success` – logical success flag derived from `termination_status`
-- `mol_id` – molecule index (grouping variable)
-- `spin` – spin state (doublets or singlets)
+Check what the file records when a run fails.
+
+``` r
+
+with(bench, table(termination_status, success, useNA = "ifany"))
+#>                     success
+#> termination_status   False True
+#>   BAD_HIGH_ENERGY        8    0
+#>   BAD_MAX_ITERATIONS    25    0
+#>   GOOD                   0 1906
+#>   not set               54    0
+#>   OPTIMIZER_ERROR        7    0
+with(bench, table(success, zero_calls = pes_calls == 0,
+                  zero_time = tot_time == 0, useNA = "ifany"))
+#> , , zero_time = FALSE
+#> 
+#>        zero_calls
+#> success FALSE TRUE
+#>   False     0    0
+#>   True   1906    0
+#> 
+#> , , zero_time = TRUE
+#> 
+#>        zero_calls
+#> success FALSE TRUE
+#>   False     0   94
+#>   True      0    0
+```
+
+The 1,906 successful runs have positive counts and times. The 94
+unsuccessful runs have zero in both columns, including the 25 that
+reached the iteration limit. Those zeros cannot tell us how many calls
+the attempts cost. Keep all 2,000 rows and read the count estimates
+alongside the probability of success. A low recorded mean can reflect
+more failures.
 
 ``` r
 
@@ -110,6 +129,7 @@ with the count response:
 
 ``` r
 
+dir.create("models", showWarnings = FALSE)
 fit_simple <- bc_fit(
   bench,
   response    = "pes_calls",
@@ -122,13 +142,9 @@ fit_simple <- bc_fit(
 bc_summarize_effects(fit_simple)
 ```
 
-This gives you percentage change estimates for each method relative to
-`cg_no`. However, the four methods form a 2x2 factorial design
-(optimizer x rotation removal), and
-[`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md)
-treats them as four independent levels. To test the interaction between
-optimizer choice and rotation removal, you need
-[`bc_fit_design()`](https://haozeke.github.io/bayescomp/reference/bc_fit_design.md).
+This fit estimates the percentage change in the expected count for each
+alternative relative to `cg_no`. The next fit instead names each factor
+and their interaction.
 
 ## Factorial design with bc_fit_design()
 
@@ -168,13 +184,16 @@ fit_design <- bc_fit_design(
 )
 ```
 
-The interaction term `optimizer:rotation_removal` tells us whether the
-benefit of rotation removal depends on which optimizer you use (or vice
-versa).
+With the levels above, the coefficient for rotation removal measures its
+effect with CG on the log scale. The interaction coefficient measures
+how much that log effect changes with L-BFGS. Inspect the coefficient
+table for the interaction. The method summary looks for main effects
+that start with the method column name.
 
 ``` r
 
-bc_summarize_effects(fit_design)
+brms::fixef(fit_design)
+bc_summarize_effects(fit_design, method_col = "optimizer")
 ```
 
 ## Nested random effects
@@ -197,32 +216,39 @@ fit_nested <- bc_fit_design(
 )
 ```
 
-This partitions variance into molecule-level and spin-state-level
-components. Use
-[`bc_loo_compare()`](https://haozeke.github.io/bayescomp/reference/bc_loo_compare.md)
-to check whether the nested structure improves prediction (see the
-model-selection vignette).
-
-## Fitting a suite of models
-
-When your data includes count, time, and success columns,
-[`bc_fit_suite()`](https://haozeke.github.io/bayescomp/reference/bc_fit_suite.md)
-fits a separate model for each, using the appropriate family
-automatically:
-
-- Negative binomial for `pes_calls` (counts)
-- Gamma for `tot_time` (positive continuous)
-- Bernoulli for `success` (binary)
+This partitions the variation between molecules and between spin states
+within a molecule. Inspect the diagnostics before interpreting the
+variance components.
 
 ``` r
 
-# Ensure the success column is properly coded
-bench$success_bin <- as.integer(bench$success == "True" | bench$success == TRUE)
+check <- bc_check_convergence(fit_nested)
+check$problems
+```
+
+For example, a bulk effective sample size below 400 for
+`sd_mol_id__Intercept` warns that the chains supply too little
+information about the spread between molecules. Resolve any sampling
+problems before comparing predictions with
+[`bc_loo_compare()`](https://haozeke.github.io/bayescomp/reference/bc_loo_compare.md).
+
+## Fitting a suite of models
+
+The negative binomial model accepts zero counts. A Gamma model needs
+strictly positive times. Set `time_col = NULL` for this file to fit
+counts and success on the same 2,000 rows. A count slope describes a log
+ratio of expected recorded calls. A success slope describes a log odds
+ratio.
+
+``` r
+
+bench$success_bin <- as.integer(as.logical(bench$success))
+stopifnot(!anyNA(bench$success_bin))
 
 suite <- bc_fit_suite(
   bench,
   count_col   = "pes_calls",
-  time_col    = "tot_time",
+  time_col    = NULL,
   success_col = "success_bin",
   method_col  = "method",
   system_col  = "system_id",
@@ -232,23 +258,52 @@ suite <- bc_fit_suite(
 names(suite)
 ```
 
-Expected output:
+The two list entries identify the fitted responses.
 
-    [1] "count" "time" "success"
+    [1] "count" "success"
 
-Each element is a `brmsfit` object. You can extract effects from each:
+Each entry is a `brmsfit` object. Inspect both sets of effects.
 
 ``` r
 
 lapply(suite, bc_summarize_effects)
 ```
 
+### Check elapsed times before fitting
+
+With a separate table of measured times for every attempt, check the
+values before requesting a Gamma model. The function below keeps the
+same method and system columns. It uses a separate cache prefix for the
+new measurements.
+
+``` r
+
+fit_elapsed <- function(timed) {
+  stopifnot(is.numeric(timed$tot_time), length(timed$tot_time) > 0L,
+            all(is.finite(timed$tot_time)), all(timed$tot_time > 0))
+  bc_fit_suite(
+    timed, count_col = NULL, time_col = "tot_time", success_col = NULL,
+    method_col = "method", system_col = "system_id",
+    file_prefix = "models/idrot_measured"
+  )
+}
+
+sum(bench$tot_time <= 0)
+#> [1] 94
+```
+
+The check finds 94 nonpositive values in the supplied data. Call
+`fit_elapsed(timed)$time` only with complete, positive measurements.
+Restricting the file to successes would answer a different question
+about time conditional on success.
+
 ## Pairwise contrasts
 
-With four methods, there are six pairwise comparisons.
 [`bc_pairwise_contrasts()`](https://haozeke.github.io/bayescomp/reference/bc_pairwise_contrasts.md)
-uses the marginaleffects package to compute all of them from a single
-fitted model.
+uses `marginaleffects` and `collapse`. Use
+`install.packages(c("marginaleffects", "collapse"))` if needed. With
+`cg_no` as the first factor level, the default comparison gives three
+rows, one for each other level against `cg_no`.
 
 ``` r
 
@@ -256,21 +311,15 @@ contrasts <- bc_pairwise_contrasts(suite$count, method_col = "method")
 print(contrasts)
 ```
 
-Expected output (values are illustrative):
+Read the sign in the order shown by the `contrast` column. For
+`cg_yes - cg_no`, a negative value means fewer expected calls with
+rotation removal. The result is a difference in expected calls. The
+effect summary for the log-link model reports a percentage change.
 
-    # A tibble: 6 x 5
-      contrast             estimate  lower  upper formatted
-      <chr>                   <dbl>  <dbl>  <dbl> <chr>
-    1 cg_yes - cg_no         -85.2 -142.3  -28.1 -85.20 [-142.30, -28.10]
-    2 lbfgs_no - cg_no       -62.4 -118.7   -6.1 -62.40 [-118.70, -6.10]
-    3 lbfgs_yes - cg_no     -120.6 -176.9  -64.3 -120.60 [-176.90, -64.30]
-    4 lbfgs_no - cg_yes       22.8  -33.5   79.1 22.80 [-33.50, 79.10]
-    5 lbfgs_yes - cg_yes     -35.4  -91.7   20.9 -35.40 [-91.70, 20.90]
-    6 lbfgs_yes - lbfgs_no   -58.2 -114.5   -1.9 -58.20 [-114.50, -1.90]
-
-Contrasts whose credible intervals exclude zero provide strong evidence
-of a difference. Contrasts that span zero are inconclusive at the chosen
-credibility level.
+The `lower` and `upper` columns mark the ends of the credible interval.
+If the interval covers zero, the posterior admits differences of either
+sign. The table does not give a direct comparison of `lbfgs_yes` with
+`lbfgs_no`.
 
 ## Plotting contrasts
 
@@ -312,8 +361,11 @@ Key bayescomp functions demonstrated in this vignette:
   [`brms::bf()`](https://paulbuerkner.com/brms/reference/brmsformula.html)
   for factorial interaction models
 - [`bc_fit_suite()`](https://haozeke.github.io/bayescomp/reference/bc_fit_suite.md)
-  to fit count, time, and success models in one call
+  to fit counts and success on the same rows
 - [`bc_pairwise_contrasts()`](https://haozeke.github.io/bayescomp/reference/bc_pairwise_contrasts.md)
-  for all-pairs method comparisons
+  for comparisons with the reference method
 - [`bc_plot_contrasts()`](https://haozeke.github.io/bayescomp/reference/bc_plot_contrasts.md)
   for visualizing pairwise differences
+
+[Org source for this
+guide](https://github.com/HaoZeke/bayescomp/blob/main/org/dimer-case-study.org)

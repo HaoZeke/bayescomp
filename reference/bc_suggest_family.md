@@ -34,6 +34,11 @@ bc_suggest_family(
 
 A brms family object.
 
+## See also
+
+Other families:
+[`bc_default_priors()`](https://haozeke.github.io/bayescomp/reference/bc_default_priors.md)
+
 ## Examples
 
 ``` r

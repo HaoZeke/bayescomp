@@ -29,7 +29,7 @@ side effect.
 
 ``` r
 # \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #> cmdstanr not found, falling back to rstan backend.
 #> ℹ Count data detected. Using negative binomial (log link).
 #> ℹ Gaussian models produce misleading results for count data.

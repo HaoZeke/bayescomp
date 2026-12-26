@@ -30,11 +30,17 @@ log-link models: baseline expected value, multiplicative factors,
 percentage changes. For logit-link: baseline probability, odds ratios.
 For identity-link: baseline value, additive effects.
 
+## See also
+
+Other effects:
+[`bc_effect_table()`](https://haozeke.github.io/bayescomp/reference/bc_effect_table.md),
+[`bc_pairwise_contrasts()`](https://haozeke.github.io/bayescomp/reference/bc_pairwise_contrasts.md)
+
 ## Examples
 
 ``` r
 # \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #> cmdstanr not found, falling back to rstan backend.
 #> ℹ Count data detected. Using negative binomial (log link).
 #> ℹ Gaussian models produce misleading results for count data.

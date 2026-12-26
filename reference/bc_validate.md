@@ -53,6 +53,13 @@ bc_validate(
 
 Invisibly returns `data`. Errors on invalid structure.
 
+## See also
+
+Other data-prep:
+[`bc_filter_matching()`](https://haozeke.github.io/bayescomp/reference/bc_filter_matching.md),
+[`bc_pivot_long()`](https://haozeke.github.io/bayescomp/reference/bc_pivot_long.md),
+[`bc_read_benchmark()`](https://haozeke.github.io/bayescomp/reference/bc_read_benchmark.md)
+
 ## Examples
 
 ``` r

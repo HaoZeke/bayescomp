@@ -52,6 +52,13 @@ bc_filter_matching(
 
 Filtered data frame with only matching systems.
 
+## See also
+
+Other data-prep:
+[`bc_pivot_long()`](https://haozeke.github.io/bayescomp/reference/bc_pivot_long.md),
+[`bc_read_benchmark()`](https://haozeke.github.io/bayescomp/reference/bc_read_benchmark.md),
+[`bc_validate()`](https://haozeke.github.io/bayescomp/reference/bc_validate.md)
+
 ## Examples
 
 ``` r

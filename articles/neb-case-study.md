@@ -1,18 +1,14 @@
 # NEB Method Comparison
 
-## Overview
+## Compare call counts on the Baker systems
 
-This vignette reproduces the full Bayesian analysis from the OCI-NEB
-paper, comparing the OCI-NEB method (labelled `MMF` in the data) against
-the standard CI-NEB method on the Baker benchmark set of 24
-transition-state search problems.
+The Baker file contains paired counts for 24 transition-state search
+problems. Each row records both CI-NEB and OCI-NEB. The suffix `MMF`
+denotes OCI-NEB. This analysis adds method-specific smooth curves to the
+count model in the getting started vignette.
 
-The analysis covers:
-
-- Data preparation with RMSD spline covariate
-- Negative binomial model with shape submodel and censoring
-- All six diagnostic plots
-- Effect extraction and publication-ready tables
+Check the data before fitting. Then inspect convergence, predictive
+accuracy and the simulated counts before interpreting method effects.
 
 ## Data preparation
 
@@ -63,19 +59,31 @@ bench_long <- bc_pivot_long(
 )
 ```
 
-The RMSD between the initial and final NEB images measures the geometric
-difficulty of the reaction path. This column was already pivoted into
-the long data as `RMSD_Init_Final`. Verify it is present:
+The root mean square displacement (RMSD) between the endpoint geometries
+is recorded for each method. Check the number of rows, their termination
+status and whether any times were recorded.
 
 ``` r
 
-"RMSD_Init_Final" %in% names(bench_long)
-#> [1] TRUE
+stopifnot("RMSD_Init_Final" %in% names(bench_long))
+table(bench_long$method, bench_long$censored, useNA = "always")
+#>        
+#>          0 <NA>
+#>   CINEB 24    0
+#>   MMF   24    0
+#>   <NA>   0    0
+sum(!is.na(bench_long$time))
+#> [1] 0
 ```
+
+The file contains 24 observations per method. Every run ended with
+`GOOD`, so the censoring column marks no censored observations. The
+estimate below describes the supplied counts. A file with
+`BAD_MAX_ITERATIONS` would also contribute right-censored observations.
 
 ## Model fitting
 
-The full model specification includes:
+The count model has five components.
 
 - A fixed effect for `method` (CI-NEB vs OCI-NEB)
 - A method-varying thin plate spline on `RMSD_Init_Final`
@@ -85,6 +93,7 @@ The full model specification includes:
 
 ``` r
 
+dir.create("models", showWarnings = FALSE)
 fit <- bc_fit(
   bench_long,
   response         = "count",
@@ -99,12 +108,11 @@ fit <- bc_fit(
 )
 ```
 
-## Diagnostic 1 – Convergence check
+## Diagnostic 1. Convergence check
 
 [`bc_check_convergence()`](https://haozeke.github.io/bayescomp/reference/bc_check_convergence.md)
-examines Rhat and effective sample size (ESS) for every parameter. The
-thresholds follow current best practice: Rhat below 1.01 and bulk ESS
-above 400.
+examines Rhat and effective sample size (ESS) for the parameters. The
+package flags Rhat above 1.01 or bulk ESS below 400.
 
 ``` r
 
@@ -112,13 +120,8 @@ conv <- bc_check_convergence(fit)
 conv$passed
 ```
 
-Expected output:
-
-    v All convergence diagnostics passed (Rhat <= 1.01, ESS >= 400).
-    [1] TRUE
-
-If convergence fails, increase `iter` or `adapt_delta` (already set to
-0.99 by default). Inspect the problematic parameters:
+Inspect the extrema and any flagged parameters. Also check the sampler
+messages for divergences before using the estimates.
 
 ``` r
 
@@ -127,25 +130,30 @@ conv$max_rhat
 conv$min_ess
 ```
 
-## Diagnostic 2 – LOO-CV
+## Diagnostic 2. LOO-CV
 
-Leave-one-out cross-validation via Pareto-smoothed importance sampling
-detects observations that the model struggles to predict.
+[`bc_loo()`](https://haozeke.github.io/bayescomp/reference/bc_loo.md)
+estimates how well a fit predicts a held-out observation. Here one
+observation is one method on one system. The other method on that system
+can still inform the prediction. This score does not measure performance
+on a new system.
 
 ``` r
 
 loo_result <- bc_loo(fit)
+loo_result$estimates["elpd_loo", ]
+loo::pareto_k_ids(loo_result)
 ```
 
-Expected output:
+Check the standard error alongside the expected log predictive density.
+A large Pareto k warns that the importance sampling approximation for
+that observation can be unreliable. The default `reloo = TRUE` allows a
+refit for problematic observations. Read any warnings and check the
+[Pareto k
+diagnostics](https://mc-stan.org/loo/reference/pareto-k-diagnostic.html)
+before comparing models.
 
-    i LOO-CV: elpd = -283.2
-    i Pareto k: 48 good (k <= 0.5), 2 marginal, 0 bad (k > 0.7)
-
-No observations with Pareto k above 0.7 means the LOO approximation is
-reliable and no refitting is needed.
-
-## Diagnostic 3 – Posterior predictive checks
+## Diagnostic 3. Posterior predictive checks
 
 Posterior predictive checks compare the observed data distribution
 against data simulated from the fitted model. If the model is
@@ -158,30 +166,26 @@ pp$density
 pp$grouped
 ```
 
-The density overlay (`pp$density`) shows the observed density (dark
-line) against 50 simulated densities (light lines). Good overlap
-indicates adequate fit.
+Compare the centre, spread and tails of the observed counts with the 50
+simulated samples in `pp$density`. The grouped intervals in `pp$grouped`
+can reveal a problem for one method that the combined density hides.
+When the response includes a censoring indicator, check the plotting
+warnings. The predictive plot can omit censored observations. The 48
+rows here all have observed counts.
 
-The grouped check (`pp$grouped`) stratifies by method, letting you
-verify that the model captures both CI-NEB and OCI-NEB distributions
-separately.
+## Diagnostic 4. LOO-PIT QQ plot
 
-## Diagnostic 4 – LOO-PIT QQ plot
-
-The LOO-PIT (Probability Integral Transform) plot assesses calibration.
-If the model is well-calibrated, the LOO-PIT values follow a uniform
-distribution, and the QQ plot falls along the diagonal.
+The quantile plot compares leave-one-out probability integral transform
+values with uniform quantiles. Inspect departures from the diagonal.
+With integer observations the predictive distribution has jumps, so read
+this plot alongside the count and interval checks.
 
 ``` r
 
 bc_plot_loo_pit(fit, loo_result, y = bench_long$count)
 ```
 
-Deviations from the diagonal indicate systematic miscalibration. A
-concave pattern (points above the line on the left, below on the right)
-suggests the model is overdispersed relative to the data.
-
-## Diagnostic 5 – Posterior predictive density
+## Diagnostic 5. Posterior predictive density
 
 The standalone PP density plot uses
 [`theme_bayescomp()`](https://haozeke.github.io/bayescomp/reference/theme_bayescomp.md)
@@ -192,7 +196,7 @@ styling:
 bc_plot_pp(fit, ndraws = 50, type = "dens_overlay")
 ```
 
-## Diagnostic 6 – Shape parameter comparison
+## Diagnostic 6. Shape parameter comparison
 
 For negative binomial models with `model_shape = TRUE`, the shape
 parameter captures overdispersion. Lower shape means more overdispersion
@@ -203,10 +207,9 @@ parameter captures overdispersion. Lower shape means more overdispersion
 bc_plot_shape(fit)
 ```
 
-This density plot shows the posterior distribution of the log-scale
-shape parameter for each method. If the two densities are
-well-separated, the methods have genuinely different variance
-structures.
+The horizontal axis shows the log of the shape parameter. For the same
+expected count, smaller values imply more dispersion. Compare the widths
+of the two posterior densities as well as their centres.
 
 ## Effect extraction
 
@@ -216,17 +219,11 @@ effects <- bc_summarize_effects(fit)
 print(effects)
 ```
 
-Expected output:
-
-    # A tibble: 3 x 5
-      effect_type                      median  lower  upper formatted
-      <chr>                             <dbl>  <dbl>  <dbl> <chr>
-    1 Expected Response (Baseline)     551.   331.   917.   551.23 [330.65, 917.42]
-    2 Multiplicative Factor (MMF)        0.54   0.45   0.63 0.54 [0.45, 0.63]
-    3 Percentage Change (MMF)          -46.4  -54.6  -36.7  -46.41 [-54.62, -36.73]
-
-The headline result: OCI-NEB requires 46.4% fewer force/energy
-evaluations than CI-NEB (95% CrI: \[-54.6%, -36.7%\]).
+[`bc_summarize_effects()`](https://haozeke.github.io/bayescomp/reference/bc_summarize_effects.md)
+transforms the fixed method coefficient to a multiplier and a percentage
+change. The model also has a different smooth curve for each method. The
+coefficient alone cannot describe the contrast at every RMSD. Use the
+conditional plot below to inspect differences over the observed range.
 
 ## Publication table
 
@@ -235,12 +232,9 @@ evaluations than CI-NEB (95% CrI: \[-54.6%, -36.7%\]).
 bc_effect_table(fit)
 ```
 
-    # A tibble: 3 x 3
-      Effect                           Median  `95% CrI`
-      <chr>                            <chr>   <chr>
-    1 Expected Response (Baseline)     551.23  [330.65, 917.42]
-    2 Multiplicative Factor (MMF)      0.54    [0.45, 0.63]
-    3 Percentage Change (MMF)          -46.4%  [-54.6%, -36.7%]
+The table formats the same posterior summaries. Keep the model formula
+with the table so readers can distinguish these estimates from those of
+the simpler count model.
 
 ## Forest plot
 
@@ -269,37 +263,45 @@ bc_plot_conditional(
 )
 ```
 
-Both methods show increasing call counts with RMSD (harder reactions
-need more iterations), but OCI-NEB’s curve is consistently lower. The
-gap widens for high-RMSD systems, where OCI-NEB’s advantage is most
-pronounced.
+Use the observed points to see where the data support each curve.
+Predictions outside a method’s observed RMSD range require
+extrapolation.
 
-## Time analysis
+## Check for elapsed times
 
-You can also model wall-clock time using a Gamma family:
+The two timing columns in the Baker CSV are empty. The data support a
+comparison of call counts, with no measured wall-clock speedup. Use the
+following check on a table with recorded times before fitting a Gamma
+model. The dimer rotation guide shows how to spot zero times in a file
+that also contains positive measurements.
 
 ``` r
 
-fit_time <- bc_fit(
-  bench_long,
-  response  = "time",
-  family    = brms::brmsfamily("Gamma", link = "log"),
-  file      = "models/baker_time"
-)
+fit_times <- function(timed) {
+  stopifnot(is.numeric(timed$time), length(timed$time) > 0L,
+            all(is.finite(timed$time)), all(timed$time > 0))
+  bc_fit(timed, response = "time",
+         family = brms::brmsfamily("Gamma", link = "log"),
+         file = "models/baker_time")
+}
 
-bc_summarize_effects(fit_time)
+sum(is.finite(bench_long$time))
 ```
 
-The Gamma family is appropriate for positive continuous data with right
-skew, which is typical of computation times.
+For a complete table named `timed`, run `fit_time <- fit_times(timed)`
+and inspect `bc_summarize_effects(fit_time)`. Use a new cache file when
+the data change.
 
 ## Summary of diagnostics
 
-| Diagnostic | What it checks | Pass criterion |
+| Diagnostic | What it checks | Inspect |
 |----|----|----|
 | [`bc_check_convergence()`](https://haozeke.github.io/bayescomp/reference/bc_check_convergence.md) | MCMC mixing | Rhat \<= 1.01, ESS \>= 400 |
-| [`bc_loo()`](https://haozeke.github.io/bayescomp/reference/bc_loo.md) | Predictive accuracy | No Pareto k \> 0.7 |
+| [`bc_loo()`](https://haozeke.github.io/bayescomp/reference/bc_loo.md) | Predictive accuracy | Pareto k and refits |
 | [`bc_pp_check()`](https://haozeke.github.io/bayescomp/reference/bc_pp_check.md) | Distributional fit | Visual overlap |
 | [`bc_plot_loo_pit()`](https://haozeke.github.io/bayescomp/reference/bc_plot_loo_pit.md) | Calibration | Points near diagonal |
 | [`bc_plot_pp()`](https://haozeke.github.io/bayescomp/reference/bc_plot_pp.md) | Density overlap | Simulated matches observed |
 | [`bc_plot_shape()`](https://haozeke.github.io/bayescomp/reference/bc_plot_shape.md) | Dispersion structure | Shape separation if expected |
+
+[Org source for this
+guide](https://github.com/HaoZeke/bayescomp/blob/main/org/neb-case-study.org)

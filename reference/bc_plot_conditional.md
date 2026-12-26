@@ -1,8 +1,8 @@
 # Conditional effects plot with raw data overlay
 
-Generates a publication-quality plot of conditional effects from a
-fitted brms model, with the raw benchmark data overlaid as jittered
-points.
+A discrete predictor gets a point and a credible interval at each level.
+For a continuous predictor, a curve and a band show how the predicted
+response varies. Pass `data` to overlay the observed values.
 
 ## Usage
 
@@ -81,7 +81,7 @@ arXiv:2510.21368, Section 6.4.1).
 
 ``` r
 # \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #> cmdstanr not found, falling back to rstan backend.
 #> ℹ Count data detected. Using negative binomial (log link).
 #> ℹ Gaussian models produce misleading results for count data.
