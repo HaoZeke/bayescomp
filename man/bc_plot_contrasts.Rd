@@ -20,7 +20,7 @@ Horizontal pointrange plot of all pairwise contrasts with a zero-line.
 }
 \examples{
 \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 contrasts <- bc_pairwise_contrasts(model)
 bc_plot_contrasts(contrasts)
 }

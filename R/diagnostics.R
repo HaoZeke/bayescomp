@@ -1,3 +1,8 @@
+#' Check convergence diagnostics for a brmsfit
+#'
+#' Examines Rhat and effective sample size (ESS) for all parameters and
+#' returns a structured summary with pass/fail flags.
+#'
 #' @srrstats {BS4.3} bc_check_convergence() with configurable thresholds.
 #' @srrstats {BS4.5} bc_check_convergence() warns on non-convergence.
 #' @srrstats {BS5.3} bc_check_convergence() returns convergence statistics.
@@ -5,11 +10,6 @@
 #' @srrstats {RE3.0} bc_check_convergence() warns on non-convergence.
 #' @srrstats {RE3.2} Default thresholds: max_rhat=1.01, min_ess=400.
 #' @srrstats {RE3.3} bc_check_convergence() allows explicit threshold setting.
-#' Check convergence diagnostics for a brmsfit
-#'
-#' Examines Rhat and effective sample size (ESS) for all parameters and
-#' returns a structured summary with pass/fail flags.
-#'
 #' @param model A `brmsfit` object.
 #' @param max_rhat Maximum acceptable Rhat (default 1.01).
 #' @param min_ess Minimum acceptable bulk ESS (default 400).
@@ -24,7 +24,7 @@
 #'   }
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_check_convergence(model)
 #' }
 #' @family diagnostics
@@ -40,20 +40,29 @@ bc_check_convergence <- function(model, max_rhat = 1.01, min_ess = 400) {
   )
 
   problems <- character(0)
-
-  obs_max_rhat <- max(summ$rhat, na.rm = TRUE)
-  obs_min_ess <- min(summ$ess_bulk, na.rm = TRUE)
-
-  if (obs_max_rhat > max_rhat) {
-    bad <- summ$variable[summ$rhat > max_rhat]
-    problems <- c(problems,
-      sprintf("Rhat > %.3f for: %s", max_rhat, paste(bad, collapse = ", ")))
-  }
-
-  if (obs_min_ess < min_ess) {
-    bad <- summ$variable[summ$ess_bulk < min_ess]
-    problems <- c(problems,
-      sprintf("Bulk ESS < %d for: %s", min_ess, paste(bad, collapse = ", ")))
+  if (nrow(summ) == 0) {
+    problems <- c(problems, "No parameters returned by summarise_draws().")
+    obs_max_rhat <- NA_real_
+    obs_min_ess <- NA_real_
+  } else {
+    bad_r <- summ$variable[!is.finite(summ$rhat) | summ$rhat > max_rhat]
+    if (length(bad_r)) {
+      problems <- c(problems, sprintf(
+        "Rhat > %.3f or non-finite for: %s",
+        max_rhat, paste(bad_r, collapse = ", ")
+      ))
+    }
+    bad_e <- summ$variable[!is.finite(summ$ess_bulk) | summ$ess_bulk < min_ess]
+    if (length(bad_e)) {
+      problems <- c(problems, sprintf(
+        "Bulk ESS < %d or non-finite for: %s",
+        min_ess, paste(bad_e, collapse = ", ")
+      ))
+    }
+    finite_r <- summ$rhat[is.finite(summ$rhat)]
+    finite_e <- summ$ess_bulk[is.finite(summ$ess_bulk)]
+    obs_max_rhat <- if (length(finite_r)) max(finite_r) else NA_real_
+    obs_min_ess <- if (length(finite_e)) min(finite_e) else NA_real_
   }
 
   passed <- length(problems) == 0
@@ -88,7 +97,7 @@ bc_check_convergence <- function(model, max_rhat = 1.01, min_ess = 400) {
 #' @return A `loo` object with attached summary.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' loo_result <- bc_loo(model)
 #' }
 #' @family diagnostics
@@ -130,7 +139,7 @@ bc_loo <- function(model, reloo = TRUE) {
 #' @return A named list of ggplot objects.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' plots <- bc_pp_check(model)
 #' }
 #' @family diagnostics
@@ -164,8 +173,8 @@ bc_pp_check <- function(model, group_col = "method", ndraws = 50) {
 #' @examples
 #' \donttest{
 #' data <- bc_simulate_benchmark(n_systems = 20)
-#' m1 <- bc_fit(data, response = "count")
-#' m2 <- bc_fit(data, response = "count", model_shape = TRUE)
+#' m1 <- bc_fit(data, response = "count", cores = 2)
+#' m2 <- bc_fit(data, response = "count", model_shape = TRUE, cores = 2)
 #' bc_loo_compare(m1, m2, model_names = c("fixed_shape", "varying_shape"))
 #' }
 #' @family diagnostics
@@ -194,19 +203,32 @@ bc_loo_compare <- function(..., model_names = NULL) {
 
   # Set names
   if (!is.null(model_names)) {
+    if (length(model_names) != length(models)) {
+      cli::cli_abort(
+        "{.arg model_names} must have length {length(models)}."
+      )
+    }
     names(models) <- model_names
-  } else if (is.null(names(models))) {
-    names(models) <- paste0("model_", seq_along(models))
+  }
+  if (is.null(names(models)) || any(!nzchar(names(models)))) {
+    nm <- names(models)
+    if (is.null(nm)) nm <- rep("", length(models))
+    blanks <- !nzchar(nm)
+    nm[blanks] <- paste0("model_", seq_along(nm))[blanks]
+    names(models) <- nm
   }
 
   # Compute LOO for each (without reloo for speed)
   cli::cli_inform("Computing LOO-CV for {length(models)} models...")
   loo_list <- lapply(models, loo::loo)
 
-  # Compare
-  comp <- loo::loo_compare(loo_list)
+  # The list names supply the model labels in the comparison table.
+  comp <- loo::loo_compare(x = loo_list)
   comp_df <- as.data.frame(comp)
-  comp_df$model <- rownames(comp_df)
+  # Older releases return a matrix with the model labels in the row names.
+  if (!"model" %in% names(comp_df)) {
+    comp_df$model <- rownames(comp_df)
+  }
 
   result <- dplyr::tibble(
     model = comp_df$model,
@@ -220,15 +242,14 @@ bc_loo_compare <- function(..., model_names = NULL) {
   result
 }
 
+#' @srrstats {BS4.2} bc_pp_check() overlays posterior predictions on the
+#'   observed density and compares predictive intervals by group.
+#' @srrstats {RE7.3} test-brmsfit-paths.R applies bc_check_convergence(),
+#'   bc_pp_check() and bc_loo() to the saved fit.
 #' @srrstats {BS5.3} bc_check_convergence returns convergence statistics.
 #' @srrstats {BS5.5} bc_check_convergence()$problems returns diagnostics.
 #' @srrstats {BS4.5} bc_check_convergence warns on non-convergence.
 #' @srrstats {BS4.7} Convergence thresholds tested in test suite.
-#' @srrstatsNA {BS3.1} Collinearity diagnosis not applicable: bayescomp
-#'   uses categorical predictors (method factor) where perfect collinearity
-#'   is structurally impossible; brms/Stan handles rank deficiency.
-#' @srrstatsNA {BS3.2} Not applicable: no collinear continuous predictors
-#'   in the standard bayescomp workflow. brms handles via Stan QR.
 #' @srrstats {RE4.7} bc_check_convergence returns convergence stats.
 #' @srrstats {RE4.11} bc_loo provides elpd goodness-of-fit.
 #' @noRd

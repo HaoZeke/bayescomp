@@ -13,7 +13,7 @@ clean = "Rscript --no-init-file -e 'targets::tar_destroy()'"
 document = "Rscript --no-init-file -e 'devtools::document()'"
 check = "Rscript --no-init-file -e 'devtools::check()'"
 test = "Rscript --no-init-file -e 'devtools::test()'"
-site = "Rscript --no-init-file -e 'pkgdown::build_site()'"
+site = { cmd = "Rscript --no-init-file -e 'pkgdown::build_site()'", env = { PROCESSX_NOTIFY_OLD_SIGCHLD = "1" } }
 
 [dependencies]
 r-base = ">=4.3"
@@ -36,6 +36,7 @@ r-tarchetypes = ">=0.8"
 r-testthat = ">=3.2"
 r-knitr = ">=1.45"
 r-rmarkdown = ">=2.25"
+r-ragg = "*"
 r-pkgdown = ">=2.0"
 r-ggthemes = ">=5.1"
 r-showtext = ">=0.9"

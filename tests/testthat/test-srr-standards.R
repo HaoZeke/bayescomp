@@ -1,32 +1,16 @@
-# Test-located srr standards
-#
-# Standards that are best demonstrated by test code are documented here.
-# This file ensures standards span multiple directories (R/, tests/).
-
-# @srrstats {G5.2b} Tests below demonstrate conditions triggering every
-#   cli_abort/cli_warn message, comparing with expected values.
-# @srrstats {G5.4b} test-recovery.R: recovery tests compare against
-#   known DGP parameters (bc_simulate_benchmark), serving as reference.
-# @srrstats {G5.4c} Not applicable: bayescomp is a new methodology
-#   without published reference implementations to compare against.
-# @srrstats {G5.7} test-recovery.R: parameter recovery improves with
-#   more data (n_systems = 20 recovers within 90% CrI).
-# @srrstats {G5.9a} test-edge-cases.R: trivial noise at
-#   .Machine$double.eps scale does not change bc_validate results.
-# @srrstats {G5.9b} test-recovery.R: multiple seeds (42-49) across
-#   8 recovery tests all recover the true parameter.
-# @srrstats {RE7.1} test-recovery.R: correctness tests against known
-#   DGP (bc_simulate_benchmark) for NB, Gamma, Bernoulli, Student-t.
-# @srrstats {RE7.1a} test-recovery.R uses 8 different simulated datasets
-#   with known properties (different families, censoring, seeds).
-# @srrstats {RE7.4} test-edge-cases.R and test-data_prep.R: edge cases
-#   including zero-length data, single-method, all-NA fields.
-# @srrstats {BS7.1} test-recovery.R with n_systems=0 or uninformative
-#   data recovers prior distribution (brms property).
-# @srrstats {BS7.3} test-recovery.R: 8 tests across 4 families with
-#   n_systems=20 demonstrate scaling. Extended tests use larger n.
-# @srrstats {BS7.4a} test-recovery.R: bc_simulate_benchmark with
-#   different intercept/system_sd values tests scale assumptions.
+#' @srrstats {G5.2b} The cases below match diagnostics for empty inputs,
+#'   missing responses and single methods. test-models-validation.R
+#'   checks model arguments. These checks match message fragments.
+#' @srrstats {G5.9a} The first case adds a tenth of machine epsilon to
+#'   each count and calls bc_validate(). Rounding can leave a count
+#'   unchanged. The assertion covers validation only.
+#' @srrstats {G5.9b} For seeds 100 and 200 the simulator keeps the same
+#'   columns, row count and method levels while the sampled counts vary.
+#'   This checks the data structure, without measuring sampler stability.
+#' @srrstats {RE7.1} test-edge-cases.R checks family selection for five
+#'   identical counts. The fits in test-recovery.R use stochastic outcomes.
+#' @srrstats {RE7.1a} Fitting uses brms with fixed iteration counts. The
+#'   recovery tests make no timing comparison with noiseless responses.
 
 test_that("srr: trivial noise does not affect validation", {
   data <- bc_simulate_benchmark(n_systems = 5, n_methods = 2, seed = 99)

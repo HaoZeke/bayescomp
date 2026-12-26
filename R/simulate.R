@@ -1,3 +1,9 @@
+#' Simulate benchmark comparison data
+#'
+#' Generates synthetic benchmark data from a known data-generating process
+#' for power analysis and parameter recovery testing. Produces long-format
+#' data matching bayescomp conventions.
+#'
 #' @srrstats {BS7.0} bc_simulate_benchmark enables parameter recovery testing
 #' @srrstats {BS7.2} test-recovery.R: posterior recovery with known DGP.
 #' @srrstats {G5.0} Tests use bc_simulate_benchmark() with known DGP
@@ -7,12 +13,6 @@
 #' @srrstats {G1.5} Reproducible performance claims via bc_simulate_benchmark()
 #'   and parameter recovery tests in test-recovery.R with fixed seeds.
 #' @srrstats {G5.5} Fixed seeds in test-recovery.R (seeds 42-49).
-#' Simulate benchmark comparison data
-#'
-#' Generates synthetic benchmark data from a known data-generating process
-#' for power analysis and parameter recovery testing. Produces long-format
-#' data matching bayescomp conventions.
-#'
 #' @param n_systems Number of test systems (default 20).
 #' @param n_methods Number of methods (default 2). Methods are named
 #'   `"method_1"`, `"method_2"`, etc. The first method is the reference.
@@ -52,6 +52,25 @@ bc_simulate_benchmark <- function(n_systems = 20,
                                   cens_threshold = NULL,
                                   seed = 42) {
   family <- match.arg(family)
+  if (length(n_systems) != 1L || length(n_methods) != 1L ||
+      !is.finite(n_systems) || !is.finite(n_methods) ||
+      n_systems < 1 || n_methods < 2) {
+    cli::cli_abort(
+      "{.arg n_systems} must be >= 1 and {.arg n_methods} must be >= 2."
+    )
+  }
+  if (length(true_effect) != 1L && length(true_effect) != (n_methods - 1L)) {
+    cli::cli_abort(
+      "{.arg true_effect} must have length 1 or {n_methods - 1}."
+    )
+  }
+  if (any(!is.finite(true_effect))) {
+    cli::cli_abort("{.arg true_effect} must be finite.")
+  }
+  if (family %in% c("negbinomial", "gamma") &&
+      (length(shape) != 1L || !is.finite(shape) || shape <= 0)) {
+    cli::cli_abort("{.arg shape} must be a single finite value > 0.")
+  }
   set.seed(seed)
 
   if (length(true_effect) == 1 && n_methods > 2) {
@@ -123,7 +142,8 @@ bc_simulate_benchmark <- function(n_systems = 20,
 
   # Censoring
   if (!is.null(cens_threshold) && family %in% c("negbinomial", "gamma")) {
-    result[["censored"]] <- as.integer(result[[resp_name]] >= cens_threshold)
+    # Docs: values above the threshold. Equality stays observed.
+    result[["censored"]] <- as.integer(result[[resp_name]] > cens_threshold)
     result[[resp_name]] <- pmin(result[[resp_name]], cens_threshold)
   }
 
@@ -132,25 +152,22 @@ bc_simulate_benchmark <- function(n_systems = 20,
 
 #' @srrstats {G5.4} test-recovery.R: parameter recovery against known DGP.
 #' @srrstats {G5.4a} Correctness tested against simple known cases.
-#' @srrstatsNA {G5.4b} No prior implementations of bayescomp methodology
-#'   exist; correctness verified via parameter recovery instead.
-#' @srrstatsNA {G5.4c} No published paper outputs for direct comparison;
-#'   correctness validated via simulated data with known true effects.
 #' @srrstats {G5.5} Fixed seeds in test-recovery.R.
-#' @srrstats {G5.6} 8 parameter recovery tests across families.
-#' @srrstats {G5.6a} Recovery tests use 90% CrI as tolerance.
-#' @srrstats {G5.6b} Different seeds per family (42-49).
-#' @srrstats {G5.7} test-recovery.R: recovery within CrI demonstrates
-#'   correct convergence behaviour as function of data properties.
-#' @srrstats {BS7.0} test-recovery.R: 8 parameter recovery tests.
-#' @srrstats {BS7.1} Prior recovery: with n_systems=0 or flat likelihood,
-#'   brms recovers prior distribution (tested upstream in brms).
-#' @srrstats {BS7.2} Posterior recovery with known DGP verified.
-#' @srrstats {BS7.3} test-recovery.R demonstrates efficiency across 4
-#'   families; recovery succeeds with n=20 systems, 500 iterations.
-#' @srrstats {BS7.4} Fitted values on same scale as inputs.
-#' @srrstats {BS7.4a} test-recovery.R tests with different intercept
-#'   values (log(500) for NB, log(10) for Gamma) to verify scale.
+#' @srrstats {G5.6} Of the eight cases in test-recovery.R, six check
+#'   effect recovery. The others compare models and inspect contrasts.
+#' @srrstats {G5.6a} The recovery checks use the central 90% interval.
+#' @srrstats {G5.6b} The eight cases set seeds 42 through 49.
+#' @srrstats {G5.7} The cases vary family and design as well as sample
+#'   size. They do not isolate the effect of adding systems.
+#' @srrstats {BS7.0} The recovery examples fit simulated observations.
+#' @srrstats {BS7.1} They do not measure recovery from prior draws alone.
+#' @srrstats {BS7.2} The interval checks compare a posterior contrast
+#'   with the effect used to simulate each data set.
+#' @srrstats {BS7.3} The examples use 15, 20 or 40 systems. They provide
+#'   no estimate of how sampling time scales with the number of systems.
+#' @srrstats {BS7.4} test-brmsfit-paths.R exercises bc_epred_draws().
+#' @srrstats {BS7.4a} The count and Gamma examples use log intercepts
+#'   of log(500) and log(10) respectively.
 #' @srrstats {G5.9} test-recovery.R tests stochastic behaviour.
 #' @srrstats {G5.10} Extended tests gated by skip_on_cran.
 #' @srrstats {G5.12} test-recovery.R documents skip conditions.

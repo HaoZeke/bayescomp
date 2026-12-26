@@ -21,7 +21,13 @@ credible intervals are in brackets.
 }
 \examples{
 \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 bc_effect_table(model)
 }
 }
+\seealso{
+Other effects:
+\code{\link{bc_pairwise_contrasts}()},
+\code{\link{bc_summarize_effects}()}
+}
+\concept{effects}

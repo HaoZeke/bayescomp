@@ -53,6 +53,12 @@ custom random effects. Use when \code{\link[=bc_fit]{bc_fit()}} is too restricti
 \donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
 formula <- brms::bf(count ~ method + (1 | system_id))
-model <- bc_fit_design(data, formula = formula)
+model <- bc_fit_design(data, formula = formula, cores = 2)
 }
 }
+\seealso{
+Other fitting:
+\code{\link{bc_fit}()},
+\code{\link{bc_fit_suite}()}
+}
+\concept{fitting}

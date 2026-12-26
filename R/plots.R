@@ -1,14 +1,8 @@
-#' @srrstats {BS6.3} Visual posterior distributional estimates and LOO-PIT
-#' @srrstats {BS6.1} brmsfit has plot method. bc_plot_* adds specialization.
-#' @srrstats {BS6.2} bc_plot_trace() plots posterior sequences.
-#' @srrstats {BS6.3} bc_plot_shape(), bc_plot_conditional() plot posteriors.
-#' @srrstats {RE6.0} bc_plot_conditional() provides default visualization.
-#' @srrstats {RE6.2} bc_plot_conditional() shows fitted + CrI + raw data.
-#' @srrstats {RE6.3} bc_plot_conditional(show_extrapolation=TRUE) distinguishes.
 #' Conditional effects plot with raw data overlay
 #'
-#' Generates a publication-quality plot of conditional effects from a fitted
-#' brms model, with the raw benchmark data overlaid as jittered points.
+#' A discrete predictor gets a point and a credible interval at each level.
+#' For a continuous predictor, a curve and a band show how the predicted
+#' response varies. Pass `data` to overlay the observed values.
 #'
 #' When `show_extrapolation = TRUE` and original `data` is provided, the
 #' plot marks the maximum observed covariate value per method with a
@@ -18,6 +12,13 @@
 #' leaving no observed data in the high-effort regime (see Goswami 2025,
 #' arXiv:2510.21368, Section 6.4.1).
 #'
+#' @srrstats {BS6.3} Visual posterior distributional estimates and LOO-PIT
+#' @srrstats {BS6.1} brmsfit has plot method. bc_plot_* adds specialization.
+#' @srrstats {BS6.2} bc_plot_trace() plots posterior sequences.
+#' @srrstats {BS6.3} bc_plot_shape(), bc_plot_conditional() plot posteriors.
+#' @srrstats {RE6.0} bc_plot_conditional() provides default visualization.
+#' @srrstats {RE6.2} bc_plot_conditional() shows fitted + CrI + raw data.
+#' @srrstats {RE6.3} bc_plot_conditional(show_extrapolation=TRUE) distinguishes.
 #' @param model A `brmsfit` object.
 #' @param effects Character string specifying the conditional effects
 #'   (e.g., `"RMSD_Init_Final:method"`).
@@ -35,7 +36,7 @@
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_plot_conditional(model, effects = "method")
 #' }
 #' @export
@@ -74,12 +75,15 @@ bc_plot_conditional <- function(model,
       color = .data[[method_var]],
       fill = .data[[method_var]]
     )
-  ) +
-    ggplot2::geom_ribbon(
-      ggplot2::aes(ymin = .data$lower__, ymax = .data$upper__),
-      alpha = 0.2, color = NA
-    ) +
-    ggplot2::geom_line(linewidth = 1.2)
+  )
+  intervals <- ggplot2::aes(ymin = .data$lower__, ymax = .data$upper__)
+  x <- plot_data[[1L]]
+  discrete <- is.factor(x) || is.character(x) || is.logical(x)
+  if (!discrete) {
+    p <- p +
+      ggplot2::geom_ribbon(intervals, alpha = 0.2, color = NA) +
+      ggplot2::geom_line(linewidth = 1.2)
+  }
 
   # Add raw data overlay
   if (!is.null(data) && response_col %in% names(data)) {
@@ -88,6 +92,11 @@ bc_plot_conditional <- function(model,
       ggplot2::aes(y = .data[[response_col]]),
       width = 0.03, height = 0, size = 2, alpha = 0.4, shape = 16
     )
+  }
+
+  # A factor has one estimate per level. Draw its interval above the observations.
+  if (discrete) {
+    p <- p + ggplot2::geom_pointrange(intervals)
   }
 
   # Extrapolation/interpolation distinction
@@ -165,7 +174,7 @@ bc_plot_conditional <- function(model,
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_plot_pp(model)
 #' }
 #' @export
@@ -188,7 +197,7 @@ bc_plot_pp <- function(model, ndraws = 50, type = "dens_overlay") {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count",
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2,
 #'   model_shape = TRUE)
 #' bc_plot_shape(model)
 #' }
@@ -262,7 +271,7 @@ bc_plot_shape <- function(model, method_col = "method", colors = NULL) {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' loo_result <- bc_loo(model)
 #' bc_plot_loo_pit(model, loo_result, y = model$data$count)
 #' }
@@ -289,7 +298,7 @@ bc_plot_loo_pit <- function(model, loo_result, y) {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_plot_forest(model)
 #' }
 #' @export
@@ -331,7 +340,7 @@ bc_plot_forest <- function(model, method_col = "method", colors = NULL) {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' contrasts <- bc_pairwise_contrasts(model)
 #' bc_plot_contrasts(contrasts)
 #' }
@@ -376,7 +385,7 @@ bc_plot_contrasts <- function(contrasts, colors = NULL) {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' loo_result <- bc_loo(model)
 #' bc_plot_pareto_k(loo_result)
 #' }
@@ -441,7 +450,7 @@ bc_plot_pareto_k <- function(loo_result, label_threshold = 0.7) {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_plot_trace(model)
 #' }
 #' @export
@@ -474,7 +483,7 @@ bc_plot_trace <- function(model, pars = NULL) {
 #'   as a side effect.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_dharma_check(model)
 #' }
 #' @export

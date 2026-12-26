@@ -32,3 +32,8 @@ small-sample settings (N=20-100 systems) without dominating the data.
 bc_default_priors()
 bc_default_priors(family = brms::brmsfamily("Gamma", link = "log"))
 }
+\seealso{
+Other families:
+\code{\link{bc_suggest_family}()}
+}
+\concept{families}

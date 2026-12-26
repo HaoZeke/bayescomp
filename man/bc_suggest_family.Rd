@@ -33,3 +33,8 @@ misleading results in these cases (see Goswami 2025, arXiv:2505.13621).
 bc_suggest_family(c(100, 200, 50, 300))
 bc_suggest_family(c(1.5, 2.3, 0.8), type = "time")
 }
+\seealso{
+Other families:
+\code{\link{bc_default_priors}()}
+}
+\concept{families}

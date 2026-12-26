@@ -1,10 +1,3 @@
-#' @srrstats {BS1.0} bc_default_priors documents prior distributions
-#' @srrstats {BS1.1} bc_fit() accepts custom brmsprior via prior parameter.
-#' @srrstats {BS1.2} Prior specification in README, vignettes, function docs.
-#' @srrstats {BS1.2c} bc_default_priors() has examples.
-#' @srrstats {BS2.5} bc_default_priors() uses well-defined distributions.
-#' @srrstats {G2.3} Character parameters use match.arg() in bc_suggest_family.
-#' @srrstats {G2.3a} match.arg() used for all character enum parameters.
 #' Suggest appropriate brms family based on response variable
 #'
 #' Examines the response vector and suggests the most appropriate brms
@@ -14,6 +7,13 @@
 #' for count or positive-only data, since Gaussian assumptions produce
 #' misleading results in these cases (see Goswami 2025, arXiv:2505.13621).
 #'
+#' @srrstats {BS1.0} bc_default_priors documents prior distributions
+#' @srrstats {BS1.1} bc_fit() accepts custom brmsprior via prior parameter.
+#' @srrstats {BS1.2} Prior specification in README, vignettes, function docs.
+#' @srrstats {BS1.2c} bc_default_priors() has examples.
+#' @srrstats {BS2.5} bc_default_priors() uses well-defined distributions.
+#' @srrstats {G2.3} Character parameters use match.arg() in bc_suggest_family.
+#' @srrstats {G2.3a} match.arg() used for all character enum parameters.
 #' @param y Response vector.
 #' @param type One of `"auto"`, `"count"`, `"time"`, `"success"`, `"real"`,
 #'   or `"gaussian"`. When `"auto"`, the type is inferred from `y`.
@@ -30,8 +30,14 @@ bc_suggest_family <- function(y, type = c("auto", "count", "time", "success",
                                           "real", "gaussian")) {
   type <- match.arg(type)
 
+  if (!(is.numeric(y) || is.logical(y))) {
+    cli::cli_abort("Response must be numeric or logical, not {.cls {class(y)}}.")
+  }
   if (length(y) == 0 || all(is.na(y))) {
     cli::cli_abort("Response vector is empty or all NA. Cannot detect family.")
+  }
+  if (any(is.nan(y)) || any(is.infinite(y))) {
+    cli::cli_abort("Response contains NaN or Inf. Remove them before detecting a family.")
   }
 
   if (type == "auto") {

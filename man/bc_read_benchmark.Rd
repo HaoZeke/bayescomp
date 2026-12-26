@@ -28,10 +28,12 @@ bc_read_benchmark(
 
 \item{time_col}{Name or prefix of time column(s) (optional).}
 
-\item{success_col}{Name or prefix of success/termination column(s) (optional).}
+\item{success_col}{Name or prefix of success/termination column(s)
+(optional).}
 }
 \value{
-A tibble. For wide format, columns are standardized but not yet pivoted.
+A tibble. For wide format, columns are standardized but not yet
+pivoted.
 }
 \description{
 Reads a CSV file containing benchmark results for two or more computational
@@ -44,3 +46,10 @@ raw <- bc_read_benchmark("benchmark.csv", format = "wide",
   method_suffixes = c("A", "B"), count_col = "Calls")
 }
 }
+\seealso{
+Other data-prep:
+\code{\link{bc_filter_matching}()},
+\code{\link{bc_pivot_long}()},
+\code{\link{bc_validate}()}
+}
+\concept{data-prep}

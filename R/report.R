@@ -1,7 +1,3 @@
-#' @srrstats {BS6.4} bc_report provides summary of convergence, effects, LOO
-#' @srrstats {BS6.0} brmsfit has print method. bc_report() adds formatting.
-#' @srrstats {RE4.7} bc_check_convergence() returns convergence stats.
-#' @srrstats {BS1.4} bc_report triggers convergence checking as part of report.
 #' Generate a complete analysis report
 #'
 #' Produces a formatted text summary combining convergence diagnostics,
@@ -9,6 +5,10 @@
 #' a fitted benchmark model. Designed to be copy-pasted into a paper
 #' draft or shared with collaborators.
 #'
+#' @srrstats {BS6.4} bc_report provides summary of convergence, effects, LOO
+#' @srrstats {BS6.0} brmsfit has print method. bc_report() adds formatting.
+#' @srrstats {RE4.7} bc_check_convergence() returns convergence stats.
+#' @srrstats {BS1.4} bc_report triggers convergence checking as part of report.
 #' @param model A `brmsfit` object from [bc_fit()] or [bc_fit_design()].
 #' @param width Credible interval width (default 0.95).
 #' @param loo Logical. Run LOO-CV? (default `TRUE`). Set `FALSE` to skip
@@ -17,7 +17,7 @@
 #'   loo_result. Prints a formatted report as a side effect.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_report(model)
 #' }
 #' @family diagnostics
@@ -35,7 +35,7 @@ bc_report <- function(model, width = 0.95, loo = TRUE) {
   cli::cli_inform(c(
     "i" = "Family: {fam}",
     "i" = "Observations: {n_obs}",
-    "i" = "Formula: {deparse(model$formula$formula, width.cutoff = 80)}"
+    "i" = "Formula: {paste(deparse(model$formula$formula), collapse = ' ')}"
   ))
 
   # 2. Convergence
@@ -46,8 +46,9 @@ bc_report <- function(model, width = 0.95, loo = TRUE) {
   cli::cli_h2("Method Effects")
   effects <- bc_summarize_effects(model, width = width)
   tbl <- bc_effect_table(model, width = width)
+  cri_col <- names(tbl)[3]
   for (i in seq_len(nrow(tbl))) {
-    cli::cli_inform("  {tbl$Effect[i]}: {tbl$Median[i]} {tbl$`95% CrI`[i]}")
+    cli::cli_inform("  {tbl$Effect[i]}: {tbl$Median[i]} {tbl[[cri_col]][i]}")
   }
 
   # 4. Shape (NB only)

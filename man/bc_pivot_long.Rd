@@ -57,3 +57,10 @@ long <- bc_pivot_long(raw, method_pattern = "_(A|B)$",
   method_levels = c("A", "B"))
 }
 }
+\seealso{
+Other data-prep:
+\code{\link{bc_filter_matching}()},
+\code{\link{bc_read_benchmark}()},
+\code{\link{bc_validate}()}
+}
+\concept{data-prep}

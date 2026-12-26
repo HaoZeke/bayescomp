@@ -22,7 +22,7 @@ density of the shape parameter for each method level.
 }
 \examples{
 \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count",
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2,
   model_shape = TRUE)
 bc_plot_shape(model)
 }
