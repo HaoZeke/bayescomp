@@ -222,8 +222,8 @@ bc_loo_compare <- function(..., model_names = NULL) {
   cli::cli_inform("Computing LOO-CV for {length(models)} models...")
   loo_list <- lapply(models, loo::loo)
 
-  # Compare
-  comp <- do.call(loo::loo_compare, loo_list)
+  # The list names supply the model labels in the comparison table.
+  comp <- loo::loo_compare(x = loo_list)
   comp_df <- as.data.frame(comp)
   comp_df$model <- rownames(comp_df)
 
