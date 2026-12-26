@@ -39,10 +39,30 @@ model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #> ℹ Variance = 50718.7, mean = 425.
 #> Fitting negbinomial model with 4 chains x 4000 iterations...
 #> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
+#> Start sampling
+#>  1:                0.633 seconds (Sampling)
+#> Chain 1:                0.959 seconds (Total)
+#> Chain 1: 
+#> ✔ All convergence diagnostics passed (Rhat <= 1.01, ESS >= 400).
+#> ℹ NB shape: 48 [21.3, 100.4] -- high overdispersion
 loo_result <- bc_loo(model)
-#> Error: object 'model' not found
+#> 4 problematic observation(s) found.
+#> The model will be refit 4 times.
+#> 
+#> Fitting model 1 out of 4 (leaving out observation 9)
+#> Start sampling
+#> 
+#> Fitting model 2 out of 4 (leaving out observation 12)
+#> Start sampling
+#> 
+#> Fitting model 3 out of 4 (leaving out observation 17)
+#> Start sampling
+#> 
+#> Fitting model 4 out of 4 (leaving out observation 37)
+#> Start sampling
+#> ℹ LOO-CV: elpd = -233.5
+#> ℹ Pareto k: 18 good (k <= 0.5), 22 marginal, 0 bad (k > 0.7)
 bc_plot_loo_pit(model, loo_result, y = model$data$count)
-#> Error: object 'model' not found
+
 # }
 ```

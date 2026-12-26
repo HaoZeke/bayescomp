@@ -10,7 +10,11 @@ uncertainty in the difference between methods.
 The data steps need bayescomp and dplyr. For the fits below, install
 cmdstanr and configure CmdStan. Check that `cmdstanr::cmdstan_version()`
 returns a version before running the sampling blocks. The package uses
-rstan when cmdstanr is absent.
+rstan when cmdstanr is absent. That backend compiles models with a C++
+compiler and the headers in BH and RcppEigen. Some binary installations
+of rstan omit the headers. If the first fit reports missing Boost or
+Eigen, run `install.packages(c("BH", "RcppEigen"))` and restart R before
+trying the fit again.
 
 ``` r
 

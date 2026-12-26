@@ -36,8 +36,13 @@ model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #> ℹ Variance = 50718.7, mean = 425.
 #> Fitting negbinomial model with 4 chains x 4000 iterations...
 #> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
+#> Start sampling
+#> :                0.665 seconds (Sampling)
+#> Chain 1:                0.994 seconds (Total)
+#> Chain 1: 
+#> ✔ All convergence diagnostics passed (Rhat <= 1.01, ESS >= 400).
+#> ℹ NB shape: 48 [21.3, 100.4] -- high overdispersion
 bc_dharma_check(model)
-#> Error: object 'model' not found
+
 # }
 ```

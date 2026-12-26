@@ -46,8 +46,15 @@ model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #> ℹ Variance = 50718.7, mean = 425.
 #> Fitting negbinomial model with 4 chains x 4000 iterations...
 #> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
+#> Start sampling
+#> 1:                0.651 seconds (Sampling)
+#> Chain 1:                0.979 seconds (Total)
+#> Chain 1: 
+#> ✔ All convergence diagnostics passed (Rhat <= 1.01, ESS >= 400).
+#> ℹ NB shape: 48 [21.3, 100.4] -- high overdispersion
 bc_pairwise_contrasts(model)
-#> Error: object 'model' not found
+#> Warning: The training data could not be extracted reliably from the model object. Column types, factor levels, or values may have been coerced or altered. It is safer to use `set_modeldata(model, data)` to attach the training data explicitly. Original warning from `insight::get_data()`: Could not recover model data from environment. Please make sure your
+#>   data is available in your workspace.
+#>   Trying to retrieve data from the model frame now. This warning appears once per session.
 # }
 ```

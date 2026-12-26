@@ -53,8 +53,56 @@ model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #> ℹ Variance = 50718.7, mean = 425.
 #> Fitting negbinomial model with 4 chains x 4000 iterations...
 #> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
+#> Start sampling
+#> tion: 3800 / 4000 [ 95%]  (Sampling)
+#> Chain 1: Iteration: 4000 / 4000 [100%]  (Sampling)
+#> Chain 1: 
+#> Chain 1:  Elapsed Time: 0.369 seconds (Warm-up)
+#> Chain 1:                0.649 seconds (Sampling)
+#> Chain 1:                1.018 seconds (Total)
+#> Chain 1: 
+#> ✔ All convergence diagnostics passed (Rhat <= 1.01, ESS >= 400).
+#> ℹ NB shape: 48 [21.3, 100.4] -- high overdispersion
 bc_report(model)
-#> Error: object 'model' not found
+#> 
+#> ── bayescomp Analysis Report ───────────────────────────────────────────────────
+#> ℹ Family: negbinomial
+#> ℹ Observations: 40
+#> ℹ Formula: count ~ method + (1 | system_id)
+#> 
+#> ── Convergence ──
+#> 
+#> ✔ All convergence diagnostics passed (Rhat <= 1.01, ESS >= 400).
+#> 
+#> ── Method Effects ──
+#> 
+#> Expected Response (Baseline): 537.55 [446.51, 646.34]
+#> Multiplicative Factor (method_2): 0.48 [0.44, 0.53]
+#> Percentage Change (method_2): -51.8% [-56.4%, -46.6%]
+#> 
+#> ── Overdispersion ──
+#> 
+#> ℹ NB shape: 48 [21.3, 100.4] -- high overdispersion
+#> 
+#> ── LOO-CV ──
+#> 
+#> 4 problematic observation(s) found.
+#> The model will be refit 4 times.
+#> 
+#> Fitting model 1 out of 4 (leaving out observation 9)
+#> Start sampling
+#> 
+#> Fitting model 2 out of 4 (leaving out observation 12)
+#> Start sampling
+#> 
+#> Fitting model 3 out of 4 (leaving out observation 17)
+#> Start sampling
+#> 
+#> Fitting model 4 out of 4 (leaving out observation 37)
+#> Start sampling
+#> ℹ LOO-CV: elpd = -233.5
+#> ℹ Pareto k: 18 good (k <= 0.5), 22 marginal, 0 bad (k > 0.7)
+#> ────────────────────────────────────────────────────────────────────────────────
+#> ✔ Report complete.
 # }
 ```

@@ -109,9 +109,16 @@ level. For four levels this gives three contrasts. Install both
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Variance = <span style="color: #0000BB;">50718.7</span>, mean = <span style="color: #0000BB;">425</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Fitting negbinomial model with 4 chains x 4000 iterations...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Compiling Stan program...</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .fun(model_code = .x1):</span> Boost not found; call install.packages('BH')</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Start sampling</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:                0.651 seconds (Sampling)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1:                0.979 seconds (Total)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1: </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> All convergence diagnostics passed (Rhat &lt;= 1.01, ESS &gt;= 400).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> NB shape: <span style="color: #0000BB;">48</span> [21.3, 100.4] -- high overdispersion</span>
 <span class="r-in"><span><span class="fu">bc_pairwise_contrasts</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'model' not found</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The training data could not be extracted reliably from the model object. Column types, factor levels, or values may have been coerced or altered. It is safer to use `set_modeldata(model, data)` to attach the training data explicitly. Original warning from `insight::get_data()`: Could not recover model data from environment. Please make sure your</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   data is available in your workspace.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Trying to retrieve data from the model frame now. This warning appears once per session.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
