@@ -1,10 +1,3 @@
-#' @srrstats {BS6.3} Visual posterior distributional estimates and LOO-PIT
-#' @srrstats {BS6.1} brmsfit has plot method. bc_plot_* adds specialization.
-#' @srrstats {BS6.2} bc_plot_trace() plots posterior sequences.
-#' @srrstats {BS6.3} bc_plot_shape(), bc_plot_conditional() plot posteriors.
-#' @srrstats {RE6.0} bc_plot_conditional() provides default visualization.
-#' @srrstats {RE6.2} bc_plot_conditional() shows fitted + CrI + raw data.
-#' @srrstats {RE6.3} bc_plot_conditional(show_extrapolation=TRUE) distinguishes.
 #' Conditional effects plot with raw data overlay
 #'
 #' A discrete predictor gets a point and a credible interval at each level.
@@ -19,6 +12,13 @@
 #' leaving no observed data in the high-effort regime (see Goswami 2025,
 #' arXiv:2510.21368, Section 6.4.1).
 #'
+#' @srrstats {BS6.3} Visual posterior distributional estimates and LOO-PIT
+#' @srrstats {BS6.1} brmsfit has plot method. bc_plot_* adds specialization.
+#' @srrstats {BS6.2} bc_plot_trace() plots posterior sequences.
+#' @srrstats {BS6.3} bc_plot_shape(), bc_plot_conditional() plot posteriors.
+#' @srrstats {RE6.0} bc_plot_conditional() provides default visualization.
+#' @srrstats {RE6.2} bc_plot_conditional() shows fitted + CrI + raw data.
+#' @srrstats {RE6.3} bc_plot_conditional(show_extrapolation=TRUE) distinguishes.
 #' @param model A `brmsfit` object.
 #' @param effects Character string specifying the conditional effects
 #'   (e.g., `"RMSD_Init_Final:method"`).

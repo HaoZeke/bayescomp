@@ -1,3 +1,10 @@
+#' Fit a Bayesian benchmark comparison model
+#'
+#' Wraps [brms::brm()] with sensible defaults for comparing computational
+#' methods on shared benchmark problems. Constructs the formula from column
+#' names and optional covariates, selects the family if not provided, and
+#' uses weakly informative priors by default.
+#'
 #' @srrstats {BS2.7} bc_fit passes seed parameter to brms::brm
 #' @srrstats {RE1.0} bc_fit() formula interface. bc_fit_design() for bf().
 #' @srrstats {RE1.1} Formula construction documented in bc_fit().
@@ -7,13 +14,6 @@
 #' @srrstats {BS2.6} Computational parameters validated by brms.
 #' @srrstats {BS2.12} bc_fit() diagnostics parameter controls verbosity.
 #' @srrstats {BS2.13} bc_fit(diagnostics=FALSE) suppresses messages.
-#' Fit a Bayesian benchmark comparison model
-#'
-#' Wraps [brms::brm()] with sensible defaults for comparing computational
-#' methods on shared benchmark problems. Constructs the formula from column
-#' names and optional covariates, selects the family if not provided, and
-#' uses weakly informative priors by default.
-#'
 #' @param data Long-format benchmark data (as from [bc_pivot_long()]).
 #' @param response Name of the response variable (default `"count"`).
 #' @param method_col Name of the method column (default `"method"`).

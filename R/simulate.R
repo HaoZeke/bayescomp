@@ -1,3 +1,9 @@
+#' Simulate benchmark comparison data
+#'
+#' Generates synthetic benchmark data from a known data-generating process
+#' for power analysis and parameter recovery testing. Produces long-format
+#' data matching bayescomp conventions.
+#'
 #' @srrstats {BS7.0} bc_simulate_benchmark enables parameter recovery testing
 #' @srrstats {BS7.2} test-recovery.R: posterior recovery with known DGP.
 #' @srrstats {G5.0} Tests use bc_simulate_benchmark() with known DGP
@@ -7,12 +13,6 @@
 #' @srrstats {G1.5} Reproducible performance claims via bc_simulate_benchmark()
 #'   and parameter recovery tests in test-recovery.R with fixed seeds.
 #' @srrstats {G5.5} Fixed seeds in test-recovery.R (seeds 42-49).
-#' Simulate benchmark comparison data
-#'
-#' Generates synthetic benchmark data from a known data-generating process
-#' for power analysis and parameter recovery testing. Produces long-format
-#' data matching bayescomp conventions.
-#'
 #' @param n_systems Number of test systems (default 20).
 #' @param n_methods Number of methods (default 2). Methods are named
 #'   `"method_1"`, `"method_2"`, etc. The first method is the reference.

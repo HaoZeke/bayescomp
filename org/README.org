@@ -19,6 +19,20 @@ the name to the knitr chunk label. Use =:include no= for setup and
 fitting a model. An example block holds literal output. Pandoc reads the
 Org file without evaluating the R code.
 
+* Reference pages
+
+The API reference comes from the comments in =R/=. Keep the title
+and description before the review annotations. The =srr= roclet reads
+the annotations when roxygen2 builds the help topics. Install the
+packages listed in =Config/Needs/documentation= in =DESCRIPTION=.
+
+#+begin_src R
+roxygen2::roxygenise()
+srr::srr_stats_pre_submit(path = ".")
+#+end_src
+
+* Guides
+
 - [[file:bayescomp.org][Getting started]]
 - [[file:neb-case-study.org][NEB method comparison]]
 - [[file:dimer-case-study.org][Dimer rotation]]

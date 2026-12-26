@@ -1,3 +1,8 @@
+#' Check convergence diagnostics for a brmsfit
+#'
+#' Examines Rhat and effective sample size (ESS) for all parameters and
+#' returns a structured summary with pass/fail flags.
+#'
 #' @srrstats {BS4.3} bc_check_convergence() with configurable thresholds.
 #' @srrstats {BS4.5} bc_check_convergence() warns on non-convergence.
 #' @srrstats {BS5.3} bc_check_convergence() returns convergence statistics.
@@ -5,11 +10,6 @@
 #' @srrstats {RE3.0} bc_check_convergence() warns on non-convergence.
 #' @srrstats {RE3.2} Default thresholds: max_rhat=1.01, min_ess=400.
 #' @srrstats {RE3.3} bc_check_convergence() allows explicit threshold setting.
-#' Check convergence diagnostics for a brmsfit
-#'
-#' Examines Rhat and effective sample size (ESS) for all parameters and
-#' returns a structured summary with pass/fail flags.
-#'
 #' @param model A `brmsfit` object.
 #' @param max_rhat Maximum acceptable Rhat (default 1.01).
 #' @param min_ess Minimum acceptable bulk ESS (default 400).

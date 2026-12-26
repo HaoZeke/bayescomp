@@ -8,6 +8,16 @@
 #' @keywords internal
 "_PACKAGE"
 
+#' Pipes in the examples
+#'
+#' The vignettes load dplyr before using the pipe. Attach dplyr to use
+#' [dplyr::`%>%`] in the examples, or use the native R pipe `|>` for
+#' calls that pass a result as the first argument.
+#' @name reexports
+#' @aliases %>%
+#' @keywords internal
+NULL
+
 # brms prior DSL uses non-standard evaluation for these
 # Suppress R CMD check NOTEs about undefined globals
 utils::globalVariables(c(
