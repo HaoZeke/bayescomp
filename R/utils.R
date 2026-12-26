@@ -10,9 +10,9 @@
 
 #' Pipes in the examples
 #'
-#' The vignettes load dplyr before using the pipe. Attach dplyr to use
-#' [dplyr::`%>%`] in the examples, or use the native R pipe `|>` for
-#' calls that pass a result as the first argument.
+#' The vignettes load dplyr to use \code{\link[dplyr:reexports]{\%>\%}}.
+#' You can also use the native R pipe `|>` for calls that pass a result
+#' as the first argument.
 #' @name reexports
 #' @aliases %>%
 #' @keywords internal

@@ -25,6 +25,14 @@ The API reference comes from the comments in =R/=. Keep the title
 and description before the review annotations. The =srr= roclet reads
 the annotations when roxygen2 builds the help topics. Install the
 packages listed in =Config/Needs/documentation= in =DESCRIPTION=.
+The Pixi environment supplies roxygen2. Install =srr= from CRAN in
+that R environment before calling =pixi run document=.
+
+#+begin_src R
+install.packages("srr", repos = "https://cloud.r-project.org")
+#+end_src
+
+Run the two checks from the package root.
 
 #+begin_src R
 roxygen2::roxygenise()
