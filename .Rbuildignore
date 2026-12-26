@@ -11,6 +11,7 @@
 ^\.lintr$
 ^\.cache$
 ^codemeta\.json$
+^context7\.json$
 ^CITATION\.cff$
 ^CODE_OF_CONDUCT\.md$
 ^CONTRIBUTING\.md$

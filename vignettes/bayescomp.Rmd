@@ -16,6 +16,7 @@ Standards documented in vignettes/ directory for srr compliance:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
+  dev = "ragg_png",
   collapse = TRUE,
   comment = "#>"
 )
