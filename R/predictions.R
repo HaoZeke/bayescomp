@@ -1,13 +1,13 @@
-#' @srrstats {BS5.2} bc_epred_draws caches posterior predictions
-#' @srrstats {BS5.0} brmsfit includes seed.
-#' @srrstats {BS5.1} brmsfit includes input data and formula.
-#' @srrstats {G4.0} bc_epred_draws() validates file path for caching.
 #' Cached posterior expected predictions
 #'
 #' Computes or loads cached posterior expected predictions using
 #' [tidybayes::add_epred_draws()]. Results are saved to a zstd-compressed
 #' RDS file for fast reloading.
 #'
+#' @srrstats {BS5.2} bc_epred_draws caches posterior predictions
+#' @srrstats {BS5.0} brmsfit includes seed.
+#' @srrstats {BS5.1} brmsfit includes input data and formula.
+#' @srrstats {G4.0} bc_epred_draws() validates file path for caching.
 #' @param model A `brmsfit` object.
 #' @param newdata Data frame for predictions.
 #' @param file Cache file path (should end in `.rds`). If `NULL`, no caching.
@@ -17,7 +17,7 @@
 #' @examples
 #' \donttest{
 #' data <- bc_simulate_benchmark(n_systems = 20)
-#' model <- bc_fit(data, response = "count")
+#' model <- bc_fit(data, response = "count", cores = 2)
 #' draws <- bc_epred_draws(model, newdata = data)
 #' }
 #' @export

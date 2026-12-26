@@ -1,14 +1,14 @@
+#' Summarize treatment effects on the response scale
+#'
+#' Extracts posterior draws for the method effect and transforms them to
+#' the response scale (multiplicative factor and percentage change).
+#'
 #' @srrstats {RE4.0} Link-aware effect summaries document model assumptions
 #' @srrstats {RE4.3} Bayesian CrI via bc_summarize_effects(), not confint().
 #' @srrstats {RE4.11} bc_loo() provides elpd. bc_summarize_effects() gives CrI.
 #' @srrstats {RE4.17} brms::print.brmsfit() summarizes. bc_report() adds.
 #' @srrstats {RE4.18} brms::summary.brmsfit(). bc_effect_table().
 #' @srrstats {BS6.4} bc_effect_table() formats effects for publication.
-#' Summarize treatment effects on the response scale
-#'
-#' Extracts posterior draws for the method effect and transforms them to
-#' the response scale (multiplicative factor and percentage change).
-#'
 #' @param model A `brmsfit` object.
 #' @param width Credible interval width (default 0.95).
 #' @param method_col Method column name used to select population-level effects.
@@ -18,7 +18,7 @@
 #'   For identity-link: baseline value, additive effects.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_summarize_effects(model)
 #' }
 #' @family effects
@@ -154,7 +154,7 @@ bc_summarize_effects <- function(model, width = 0.95, method_col = "method") {
 #' @return A data frame with columns: Effect, Median, `95% CrI`.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_effect_table(model)
 #' }
 #' @family effects
@@ -189,8 +189,10 @@ bc_effect_table <- function(model, ...) {
 
 #' Pairwise method contrasts
 #'
-#' Computes all pairwise comparisons between method levels using posterior
-#' draws. Requires the `marginaleffects` package.
+#' Computes average differences in predicted responses from posterior
+#' draws. With a factor, each alternative is compared to the reference
+#' level. For four levels this gives three contrasts. Install both
+#' `marginaleffects` and `collapse` to use this function.
 #'
 #' @param model A `brmsfit` object.
 #' @param method_col Name of the method column (default `"method"`).
@@ -198,7 +200,7 @@ bc_effect_table <- function(model, ...) {
 #' @return A tibble with columns: contrast, estimate, lower, upper, formatted.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_pairwise_contrasts(model)
 #' }
 #' @family effects

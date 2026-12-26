@@ -22,7 +22,7 @@ assessing model calibration.
 }
 \examples{
 \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 loo_result <- bc_loo(model)
 bc_plot_loo_pit(model, loo_result, y = model$data$count)
 }

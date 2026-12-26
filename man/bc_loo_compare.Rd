@@ -23,8 +23,16 @@ cross-validation via \code{\link[loo:loo_compare]{loo::loo_compare()}}.
 \examples{
 \donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
-m1 <- bc_fit(data, response = "count")
-m2 <- bc_fit(data, response = "count", model_shape = TRUE)
+m1 <- bc_fit(data, response = "count", cores = 2)
+m2 <- bc_fit(data, response = "count", model_shape = TRUE, cores = 2)
 bc_loo_compare(m1, m2, model_names = c("fixed_shape", "varying_shape"))
 }
 }
+\seealso{
+Other diagnostics:
+\code{\link{bc_check_convergence}()},
+\code{\link{bc_loo}()},
+\code{\link{bc_pp_check}()},
+\code{\link{bc_report}()}
+}
+\concept{diagnostics}

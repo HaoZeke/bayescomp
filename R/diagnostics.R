@@ -1,3 +1,8 @@
+#' Check convergence diagnostics for a brmsfit
+#'
+#' Examines Rhat and effective sample size (ESS) for all parameters and
+#' returns a structured summary with pass/fail flags.
+#'
 #' @srrstats {BS4.3} bc_check_convergence() with configurable thresholds.
 #' @srrstats {BS4.5} bc_check_convergence() warns on non-convergence.
 #' @srrstats {BS5.3} bc_check_convergence() returns convergence statistics.
@@ -5,11 +10,6 @@
 #' @srrstats {RE3.0} bc_check_convergence() warns on non-convergence.
 #' @srrstats {RE3.2} Default thresholds: max_rhat=1.01, min_ess=400.
 #' @srrstats {RE3.3} bc_check_convergence() allows explicit threshold setting.
-#' Check convergence diagnostics for a brmsfit
-#'
-#' Examines Rhat and effective sample size (ESS) for all parameters and
-#' returns a structured summary with pass/fail flags.
-#'
 #' @param model A `brmsfit` object.
 #' @param max_rhat Maximum acceptable Rhat (default 1.01).
 #' @param min_ess Minimum acceptable bulk ESS (default 400).
@@ -24,7 +24,7 @@
 #'   }
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_check_convergence(model)
 #' }
 #' @family diagnostics
@@ -97,7 +97,7 @@ bc_check_convergence <- function(model, max_rhat = 1.01, min_ess = 400) {
 #' @return A `loo` object with attached summary.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' loo_result <- bc_loo(model)
 #' }
 #' @family diagnostics
@@ -139,7 +139,7 @@ bc_loo <- function(model, reloo = TRUE) {
 #' @return A named list of ggplot objects.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' plots <- bc_pp_check(model)
 #' }
 #' @family diagnostics
@@ -173,8 +173,8 @@ bc_pp_check <- function(model, group_col = "method", ndraws = 50) {
 #' @examples
 #' \donttest{
 #' data <- bc_simulate_benchmark(n_systems = 20)
-#' m1 <- bc_fit(data, response = "count")
-#' m2 <- bc_fit(data, response = "count", model_shape = TRUE)
+#' m1 <- bc_fit(data, response = "count", cores = 2)
+#' m2 <- bc_fit(data, response = "count", model_shape = TRUE, cores = 2)
 #' bc_loo_compare(m1, m2, model_names = c("fixed_shape", "varying_shape"))
 #' }
 #' @family diagnostics
@@ -222,10 +222,13 @@ bc_loo_compare <- function(..., model_names = NULL) {
   cli::cli_inform("Computing LOO-CV for {length(models)} models...")
   loo_list <- lapply(models, loo::loo)
 
-  # Compare
-  comp <- do.call(loo::loo_compare, loo_list)
+  # The list names supply the model labels in the comparison table.
+  comp <- loo::loo_compare(x = loo_list)
   comp_df <- as.data.frame(comp)
-  comp_df$model <- rownames(comp_df)
+  # Older releases return a matrix with the model labels in the row names.
+  if (!"model" %in% names(comp_df)) {
+    comp_df$model <- rownames(comp_df)
+  }
 
   result <- dplyr::tibble(
     model = comp_df$model,
@@ -239,15 +242,14 @@ bc_loo_compare <- function(..., model_names = NULL) {
   result
 }
 
+#' @srrstats {BS4.2} bc_pp_check() overlays posterior predictions on the
+#'   observed density and compares predictive intervals by group.
+#' @srrstats {RE7.3} test-brmsfit-paths.R applies bc_check_convergence(),
+#'   bc_pp_check() and bc_loo() to the saved fit.
 #' @srrstats {BS5.3} bc_check_convergence returns convergence statistics.
 #' @srrstats {BS5.5} bc_check_convergence()$problems returns diagnostics.
 #' @srrstats {BS4.5} bc_check_convergence warns on non-convergence.
 #' @srrstats {BS4.7} Convergence thresholds tested in test suite.
-#' @srrstatsNA {BS3.1} Collinearity diagnosis not applicable: bayescomp
-#'   uses categorical predictors (method factor) where perfect collinearity
-#'   is structurally impossible; brms/Stan handles rank deficiency.
-#' @srrstatsNA {BS3.2} Not applicable: no collinear continuous predictors
-#'   in the standard bayescomp workflow. brms handles via Stan QR.
 #' @srrstats {RE4.7} bc_check_convergence returns convergence stats.
 #' @srrstats {RE4.11} bc_loo provides elpd goodness-of-fit.
 #' @noRd

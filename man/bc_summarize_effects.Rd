@@ -25,7 +25,13 @@ the response scale (multiplicative factor and percentage change).
 }
 \examples{
 \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 bc_summarize_effects(model)
 }
 }
+\seealso{
+Other effects:
+\code{\link{bc_effect_table}()},
+\code{\link{bc_pairwise_contrasts}()}
+}
+\concept{effects}

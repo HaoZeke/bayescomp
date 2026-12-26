@@ -30,7 +30,15 @@ returns a structured summary with pass/fail flags.
 }
 \examples{
 \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 bc_check_convergence(model)
 }
 }
+\seealso{
+Other diagnostics:
+\code{\link{bc_loo}()},
+\code{\link{bc_loo_compare}()},
+\code{\link{bc_pp_check}()},
+\code{\link{bc_report}()}
+}
+\concept{diagnostics}

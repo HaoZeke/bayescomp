@@ -16,7 +16,9 @@ Description: A targets-integrated workflow for fitting Bayesian hierarchical
 License: GPL (>= 3) + file LICENSE
 Language: en-US
 Encoding: UTF-8
-Roxygen: list(markdown = TRUE)
+Roxygen: list(markdown = TRUE, roclets = c("collate", "namespace", "rd",
+    "srr::srr_stats_roclet"))
+Config/Needs/documentation: roxygen2, srr
 RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1.0)
@@ -41,11 +43,13 @@ Suggests:
     tarchetypes (>= 0.8.0),
     knitr (>= 1.45),
     rmarkdown (>= 2.25),
+    ragg,
     testthat (>= 3.2.0),
     showtext (>= 0.9),
     sysfonts (>= 0.8),
     ggthemes (>= 5.1.0),
     marginaleffects (>= 0.20.0),
+    collapse (>= 1.9.0),
     DHARMa (>= 0.4.6),
     withr (>= 3.0.0)
 VignetteBuilder: knitr

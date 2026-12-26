@@ -1,3 +1,10 @@
+#' Fit a Bayesian benchmark comparison model
+#'
+#' Wraps [brms::brm()] with sensible defaults for comparing computational
+#' methods on shared benchmark problems. Constructs the formula from column
+#' names and optional covariates, selects the family if not provided, and
+#' uses weakly informative priors by default.
+#'
 #' @srrstats {BS2.7} bc_fit passes seed parameter to brms::brm
 #' @srrstats {RE1.0} bc_fit() formula interface. bc_fit_design() for bf().
 #' @srrstats {RE1.1} Formula construction documented in bc_fit().
@@ -7,13 +14,6 @@
 #' @srrstats {BS2.6} Computational parameters validated by brms.
 #' @srrstats {BS2.12} bc_fit() diagnostics parameter controls verbosity.
 #' @srrstats {BS2.13} bc_fit(diagnostics=FALSE) suppresses messages.
-#' Fit a Bayesian benchmark comparison model
-#'
-#' Wraps [brms::brm()] with sensible defaults for comparing computational
-#' methods on shared benchmark problems. Constructs the formula from column
-#' names and optional covariates, selects the family if not provided, and
-#' uses weakly informative priors by default.
-#'
 #' @param data Long-format benchmark data (as from [bc_pivot_long()]).
 #' @param response Name of the response variable (default `"count"`).
 #' @param method_col Name of the method column (default `"method"`).
@@ -46,7 +46,7 @@
 #' @examples
 #' \donttest{
 #' data <- bc_simulate_benchmark(n_systems = 20)
-#' model <- bc_fit(data, response = "count")
+#' model <- bc_fit(data, response = "count", cores = 2)
 #' }
 #' @family fitting
 #' @export
@@ -84,7 +84,7 @@ bc_fit <- function(data,
 
   # Family first: signed data must be allowed to select Student-t / Gaussian.
   if (!response %in% names(data)) {
-    cli::cli_abort("Response column {.val {response}} not found in data.")
+    cli::cli_abort("Missing required column {.val {response}} for the response.")
   }
   if (is.null(family)) {
     family <- bc_suggest_family(data[[response]])
@@ -193,7 +193,7 @@ bc_fit <- function(data,
 #' \donttest{
 #' data <- bc_simulate_benchmark(n_systems = 20)
 #' formula <- brms::bf(count ~ method + (1 | system_id))
-#' model <- bc_fit_design(data, formula = formula)
+#' model <- bc_fit_design(data, formula = formula, cores = 2)
 #' }
 #' @family fitting
 #' @export
@@ -408,7 +408,7 @@ bc_fit_design <- function(data,
 #' @examples
 #' \donttest{
 #' data <- bc_simulate_benchmark(n_systems = 20)
-#' models <- bc_fit_suite(data, count_col = "count",
+#' models <- bc_fit_suite(data, count_col = "count", cores = 2,
 #'   time_col = NULL, success_col = NULL)
 #' }
 #' @family fitting

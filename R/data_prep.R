@@ -1,3 +1,9 @@
+#' Read and validate benchmark data
+#'
+#' Reads a CSV file containing benchmark results for two or more computational
+#' methods. Supports wide format (one row per system, method-specific columns
+#' with suffixes) and long format (one row per system-method observation).
+#'
 #' @srrstats {G2.13} bc_validate checks NA in required columns
 #' @srrstats {G2.0} bc_validate() checks column existence, types, factor
 #'   levels, and minimum method count.
@@ -16,12 +22,6 @@
 #' @srrstats {G2.2} bc_validate() rejects data with fewer than 2 method levels.
 #' @srrstats {RE2.1} bc_validate() handles NA/NaN/Inf with distinct messages.
 #' @srrstats {RE2.2} Missing values rejected in both response and predictors.
-#' Read and validate benchmark data
-#'
-#' Reads a CSV file containing benchmark results for two or more computational
-#' methods. Supports wide format (one row per system, method-specific columns
-#' with suffixes) and long format (one row per system-method observation).
-#'
 #' @param path Path to CSV file.
 #' @param format One of `"wide"` or `"long"`.
 #' @param method_suffixes Character vector of method suffixes for wide format
@@ -49,13 +49,13 @@ bc_read_benchmark <- function(path,
                               success_col = NULL) {
   format <- match.arg(format)
 
+  if (!file.exists(path)) {
+    cli::cli_abort("File not found: {.file {path}}")
+  }
   if (format == "wide" && is.null(method_suffixes)) {
     cli::cli_abort(
       "{.arg method_suffixes} is required when {.code format = \"wide\"}."
     )
-  }
-  if (!file.exists(path)) {
-    cli::cli_abort("File not found: {.file {path}}")
   }
 
   data <- utils::read.csv(path, stringsAsFactors = FALSE)
@@ -420,10 +420,10 @@ bc_validate <- function(data,
 #' @srrstats {G5.8a} Zero-length data: bc_validate errors on empty data.
 #' @srrstats {G5.8b} Unsupported types: bc_validate errors on non-numeric.
 #' @srrstats {G5.8c} All-NA: bc_validate catches and reports.
-#' @srrstats {G5.8d} Edge: single-system or single-method data produces
-#'   informative errors from bc_validate.
-#' @srrstats {RE2.0} bc_validate asserts dimensionality: >= 2 methods,
-#'   >= 1 system, required columns present.
+#' @srrstats {G5.8d} bc_validate reports the number of methods when a
+#'   single method is supplied.
+#' @srrstats {RE2.0} bc_validate checks the required columns and requires
+#'   at least two distinct methods.
 #' @srrstats {RE2.1} bc_validate handles NA/NaN/Inf with distinct messages.
 #' @srrstats {RE2.2} Missing values rejected in both response and predictors.
 #' @srrstats {RE2.3} Collinearity: not applicable, brms handles rank

@@ -7,6 +7,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
+<!-- Edit the source in org/ and run bash scripts/vignettes.sh. -->
 <!--
 Standards documented in vignettes/ directory for srr compliance:
 @srrstats {G5.2b} Vignette code demonstrates expected model output.
@@ -16,42 +17,34 @@ Standards documented in vignettes/ directory for srr compliance:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
+  dev = "ragg_png",
   collapse = TRUE,
   comment = "#>"
 )
 ```
 
-## What you will build
+## Compare two methods on the same systems
 
-By the end of this tutorial you will have:
+How many evaluations does each method need to find a transition state?
+Start with the 24 systems in the Baker benchmark. Keep the two measurements
+on each system together, fit the counts and inspect the uncertainty in
+the difference between methods.
 
-1. Read a benchmark CSV into R
-2. Fitted a Bayesian hierarchical model comparing two methods
-3. Extracted a publication-ready effect estimate with credible intervals
-4. Plotted the results
-
-The whole analysis takes 15 lines of R code. You do not need to know brms,
-Stan, or Bayesian statistics to follow along.
-
-## Prerequisites
-
-Install bayescomp and make sure cmdstanr is configured (bayescomp uses it
-as the Stan backend):
+The data steps need bayescomp and dplyr. For the fits below, install
+cmdstanr and configure CmdStan. Check that `cmdstanr::cmdstan_version()`
+returns a version before running the sampling blocks. The package uses
+rstan when cmdstanr is absent.
 
 ```{r load}
 library(bayescomp)
 library(dplyr)
 ```
 
-## Step 1 -- Read the data
+## Step 1. Read the data
 
-The example data ships with the package. It compares two NEB algorithms
-(CI-NEB and OCI-NEB) on 24 transition-state search problems. Each row is
-one system; columns like `Calls_CINEB` and `Calls_MMF` hold the force
-evaluation counts.
-
-Read it. The columns use suffixes `_CINEB` and `_MMF` (the internal label
-for OCI-NEB).
+The package ships a CSV with one row per system and 13 columns.
+`Calls_CINEB` counts the evaluations for CI-NEB. The file uses `MMF`
+for OCI-NEB, so its counts are in `Calls_MMF`.
 
 ```{r read}
 path <- system.file("extdata", "baker_bench.csv", package = "bayescomp")
@@ -73,9 +66,9 @@ names(bench_raw)
 `bc_read_benchmark()` reads the CSV, converts the system column to a factor,
 and attaches metadata attributes that downstream functions use automatically.
 
-## Step 2 -- Pivot to long format
+## Step 2. Pivot to long format
 
-Most statistical models expect one observation per row.  `bc_pivot_long()`
+Most statistical models expect one observation per row. `bc_pivot_long()`
 reshapes the wide data so that each system-method pair becomes its own row.
 
 ```{r pivot}
@@ -92,7 +85,7 @@ bench_long <- bc_pivot_long(
 head(bench_long)
 ```
 
-The `method_levels` argument controls factor ordering.  The first level
+The `method_levels` argument controls factor ordering. The first level
 (`"CINEB"`) becomes the reference method in the model, so all treatment
 effects are reported relative to CI-NEB.
 
@@ -102,33 +95,31 @@ You can inspect the structure to make sure it looks right:
 str(bench_long[, c("system_id", "method", "count", "time", "success")])
 ```
 
-Expected output (abbreviated):
+Check that the table has 48 observations, two per system. The first pair
+has 754 and 163 calls. All 48 runs terminated with `GOOD`. Both time
+columns in the distributed CSV are empty, so `time` contains only missing
+values. This example measures evaluation counts. The dimer rotation
+example includes elapsed times.
 
-```
-tibble [48 x ...] (S3: tbl_df/tbl/data.frame)
- $ system_id: Factor w/ 24 levels ...
- $ method   : Factor w/ 2 levels "CINEB","MMF": 1 2 1 2 ...
- $ count    : int  202 177 546 300 882 374 ...
- $ time     : num  6.06 5.66 11.13 8.23 ...
- $ success  : logi  TRUE TRUE TRUE TRUE ...
-```
-
-## Step 3 -- Fit the model
+## Step 3. Fit the model
 
 `bc_fit()` selects the response family automatically (negative binomial for
 integer counts, Gamma for positive continuous times, Bernoulli for binary
-success).  It sets weakly informative priors and runs four MCMC chains via
+success). It sets weakly informative priors and runs four MCMC chains via
 cmdstanr.
 
-The model formula is:
+The count model groups observations by system.
 
-    count ~ method + (1 | system_id)
+```
+count ~ method + (1 | system_id)
+```
 
 This is a generalized linear mixed model with a fixed effect for method and
 a random intercept per test system, accounting for the fact that some
 reactions are inherently harder than others.
 
 ```{r fit, eval = FALSE}
+dir.create("models", showWarnings = FALSE)
 fit_count <- bc_fit(
   bench_long,
   response  = "count",
@@ -138,30 +129,20 @@ fit_count <- bc_fit(
 ```
 
 Setting `model_shape = TRUE` adds a shape submodel (`shape ~ method`) so
-that the dispersion parameter can differ between CI-NEB and OCI-NEB.  This
+that the dispersion parameter can differ between CI-NEB and OCI-NEB. This
 is important because one method may produce more variable call counts than
 the other.
 
-The `file` argument caches the compiled and fitted model to disk, so
-subsequent runs load instantly.
+The fit is saved as `models/baker_count.rds`. Choose a new file name
+when changing the data, formula or priors to avoid loading an old fit.
 
-**Note:** Model fitting takes 2-5 minutes depending on your hardware.
-The code block above uses `eval = FALSE` because MCMC sampling is too
-slow for automated vignette builds.
+The example below used brms 2.23.0 and CmdStan 2.40.0 with the package
+defaults of four chains, 4,000 iterations per chain, 1,000 warm-up
+iterations and seed 1995. The fitted parameters passed the package's
+convergence checks. Inspect `bc_check_convergence(fit_count)` on your
+own run before interpreting the effect.
 
-When fitting completes, bayescomp automatically runs convergence
-diagnostics and prints a summary:
-
-```
-v All convergence diagnostics passed (Rhat <= 1.01, ESS >= 400).
-i NB shape (reference): 1.3 (median on response scale)
-i NB shape (MMF): 2.1 [1.0, 4.5]
-```
-
-The low shape values (well below 50) confirm substantial overdispersion,
-validating the choice of negative binomial over Poisson.
-
-## Step 4 -- Summarize effects
+## Step 4. Summarize effects
 
 `bc_summarize_effects()` extracts the posterior distribution of the method
 effect and converts it to interpretable quantities: a multiplicative factor
@@ -172,38 +153,27 @@ effects <- bc_summarize_effects(fit_count)
 print(effects)
 ```
 
-Expected output:
+The row named `Multiplicative Factor (MMF)` gives the ratio of
+expected call counts. A ratio of one would mean equal expected counts.
+For this fit the posterior median ratio was 0.41. The 95% credible
+interval ran from 0.34 to 0.50.
 
-```
-# A tibble: 3 x 5
-  effect_type                      median  lower  upper formatted
-  <chr>                             <dbl>  <dbl>  <dbl> <chr>
-1 Expected Response (Baseline)     551.   331.   917.   551.23 [330.65, 917.42]
-2 Multiplicative Factor (MMF)        0.54   0.45   0.63 0.54 [0.45, 0.63]
-3 Percentage Change (MMF)          -46.4  -54.6  -36.7  -46.41 [-54.62, -36.73]
-```
-
-The key result: OCI-NEB uses 46.4% fewer force/energy evaluations than
-CI-NEB, with a 95% credible interval of [-54.6%, -36.7%].  Because the
-entire interval is negative, there is strong evidence that OCI-NEB is
-more efficient.
-
-For a publication-ready table:
+The percentage change is 100 times the difference between the ratio
+and one. Use `bc_effect_table()` to see both quantities with their
+intervals.
 
 ```{r table, eval = FALSE}
 bc_effect_table(fit_count)
 ```
-
 ```
 # A tibble: 3 x 3
-  Effect                           Median  `95% CrI`
-  <chr>                            <chr>   <chr>
-1 Expected Response (Baseline)     551.23  [330.65, 917.42]
-2 Multiplicative Factor (MMF)      0.54    [0.45, 0.63]
-3 Percentage Change (MMF)          -46.4%  [-54.6%, -36.7%]
+  Effect                       Median   95% CrI
+1 Expected Response (Baseline) 527.23   [420.38, 662.65]
+2 Multiplicative Factor (MMF)  0.41     [0.34, 0.50]
+3 Percentage Change (MMF)      -58.9%   [-65.9%, -50.2%]
 ```
 
-## Step 5 -- Plot conditional effects
+## Step 5. Plot conditional effects
 
 `bc_plot_conditional()` overlays the model's predicted response on the raw
 data, letting you see how well the model captures the pattern across test
@@ -219,16 +189,16 @@ bc_plot_conditional(
 )
 ```
 
-The resulting plot shows the posterior mean and 95% credible band for each
-method, with the raw per-system counts overlaid as jittered points.  The
-log scale is appropriate here because the negative binomial model uses a
-log link.
+Each large point marks the posterior median of the expected count.
+The vertical line spans its 95% credible interval. The smaller points
+are the counts for individual systems. Equal distances on the log axis
+represent equal ratios.
 
 ## Adding covariates
 
-The Baker data includes `RMSD_Init_Final` (the geometric dissimilarity
-between reactant and product), which is known to affect the difficulty of
-a NEB calculation.  You can include this as a method-varying spline:
+`RMSD_Init_Final` measures the displacement between the reactant and
+product geometries. Fit a separate smooth curve for each method to
+see how the predicted call counts vary with displacement.
 
 ```{r spline, eval = FALSE}
 fit_spline <- bc_fit(
@@ -241,7 +211,7 @@ fit_spline <- bc_fit(
 ```
 
 This adds `s(RMSD_Init_Final, by = method, k = 3)` to the formula, letting
-each method have its own smooth relationship with the covariate.  The
+each method have its own smooth relationship with the covariate. The
 conditional effects plot then shows predicted counts as a function of
 RMSD, coloured by method.
 
@@ -257,8 +227,10 @@ bc_plot_conditional(
 
 ## Using a targets pipeline
 
-For reproducible analyses, bayescomp integrates with the targets package.
-Place the following in your `_targets.R` file:
+Run this pipeline from the project root. Save the code in `_targets.R`
+and create the directory `data/models` for the fitted model. The data
+path below is relative to the source checkout. In another project, use
+`system.file("extdata", "baker_bench.csv", package = "bayescomp")`.
 
 ```{r targets, eval = FALSE}
 library(targets)
@@ -280,22 +252,16 @@ list(
 )
 ```
 
-Run `targets::tar_make()` to execute the pipeline.  Subsequent runs skip
+Run `targets::tar_make()` to execute the pipeline. Subsequent runs skip
 steps whose inputs have not changed.
 
-## Summary
+## Related guides
 
-The typical bayescomp workflow is:
+For the spline model and its diagnostics, the four-method benchmark and
+prior sensitivity, open the corresponding guide in R.
 
-1. `bc_read_benchmark()` -- load your CSV data
-2. `bc_pivot_long()` -- reshape from wide to long format
-3. `bc_fit()` -- fit a Bayesian hierarchical model
-4. `bc_summarize_effects()` or `bc_effect_table()` -- extract treatment effects
-5. `bc_plot_conditional()` -- visualize the model predictions
+- `vignette("neb-case-study")` for full NEB analysis with diagnostics
+- `vignette("dimer-case-study")` for multi-method comparison (\>2 methods)
+- `vignette("model-selection")` for family selection and prior sensitivity
 
-For diagnostics, model selection, and multi-method comparisons, see the
-companion vignettes:
-
-- `vignette("neb-case-study")` -- full NEB analysis with diagnostics
-- `vignette("dimer-case-study")` -- multi-method comparison (>2 methods)
-- `vignette("model-selection")` -- family selection and prior sensitivity
+[Org source for this guide](https://github.com/HaoZeke/bayescomp/blob/main/org/bayescomp.org)
