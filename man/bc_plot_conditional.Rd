@@ -44,8 +44,9 @@ the bayescomp palette.}
 A ggplot object.
 }
 \description{
-Generates a publication-quality plot of conditional effects from a fitted
-brms model, with the raw benchmark data overlaid as jittered points.
+A discrete predictor gets a point and a credible interval at each level.
+For a continuous predictor, a curve and a band show how the predicted
+response varies. Pass \code{data} to overlay the observed values.
 }
 \details{
 When \code{show_extrapolation = TRUE} and original \code{data} is provided, the

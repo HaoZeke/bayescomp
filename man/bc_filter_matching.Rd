@@ -44,3 +44,10 @@ data <- bc_simulate_benchmark(n_systems = 10, n_methods = 2)
 data$barrier <- runif(nrow(data), 0.5, 1.5)
 bc_filter_matching(data, compare_col = "barrier", require_success = FALSE)
 }
+\seealso{
+Other data-prep:
+\code{\link{bc_pivot_long}()},
+\code{\link{bc_read_benchmark}()},
+\code{\link{bc_validate}()}
+}
+\concept{data-prep}

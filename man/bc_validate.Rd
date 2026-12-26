@@ -43,3 +43,10 @@ and other data quality issues.
 data <- bc_simulate_benchmark(n_systems = 10, n_methods = 2)
 bc_validate(data)
 }
+\seealso{
+Other data-prep:
+\code{\link{bc_filter_matching}()},
+\code{\link{bc_pivot_long}()},
+\code{\link{bc_read_benchmark}()}
+}
+\concept{data-prep}

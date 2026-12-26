@@ -56,3 +56,9 @@ formula <- brms::bf(count ~ method + (1 | system_id))
 model <- bc_fit_design(data, formula = formula, cores = 2)
 }
 }
+\seealso{
+Other fitting:
+\code{\link{bc_fit}()},
+\code{\link{bc_fit_suite}()}
+}
+\concept{fitting}

@@ -28,3 +28,11 @@ m2 <- bc_fit(data, response = "count", model_shape = TRUE, cores = 2)
 bc_loo_compare(m1, m2, model_names = c("fixed_shape", "varying_shape"))
 }
 }
+\seealso{
+Other diagnostics:
+\code{\link{bc_check_convergence}()},
+\code{\link{bc_loo}()},
+\code{\link{bc_pp_check}()},
+\code{\link{bc_report}()}
+}
+\concept{diagnostics}

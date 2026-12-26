@@ -17,8 +17,10 @@ bc_pairwise_contrasts(model, method_col = "method", width = 0.95)
 A tibble with columns: contrast, estimate, lower, upper, formatted.
 }
 \description{
-Computes all pairwise comparisons between method levels using posterior
-draws. Requires the \code{marginaleffects} package.
+Computes average differences in predicted responses from posterior
+draws. With a factor, each alternative is compared to the reference
+level. For four levels this gives three contrasts. Install both
+\code{marginaleffects} and \code{collapse} to use this function.
 }
 \examples{
 \donttest{
@@ -26,3 +28,9 @@ model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 bc_pairwise_contrasts(model)
 }
 }
+\seealso{
+Other effects:
+\code{\link{bc_effect_table}()},
+\code{\link{bc_summarize_effects}()}
+}
+\concept{effects}

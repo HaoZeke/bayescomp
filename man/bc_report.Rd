@@ -30,3 +30,11 @@ model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 bc_report(model)
 }
 }
+\seealso{
+Other diagnostics:
+\code{\link{bc_check_convergence}()},
+\code{\link{bc_loo}()},
+\code{\link{bc_loo_compare}()},
+\code{\link{bc_pp_check}()}
+}
+\concept{diagnostics}

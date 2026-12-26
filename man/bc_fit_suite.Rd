@@ -43,3 +43,9 @@ models <- bc_fit_suite(data, count_col = "count", cores = 2,
   time_col = NULL, success_col = NULL)
 }
 }
+\seealso{
+Other fitting:
+\code{\link{bc_fit}()},
+\code{\link{bc_fit_design}()}
+}
+\concept{fitting}
