@@ -18,7 +18,7 @@
 #'   For identity-link: baseline value, additive effects.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_summarize_effects(model)
 #' }
 #' @family effects
@@ -154,7 +154,7 @@ bc_summarize_effects <- function(model, width = 0.95, method_col = "method") {
 #' @return A data frame with columns: Effect, Median, `95% CrI`.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_effect_table(model)
 #' }
 #' @family effects
@@ -198,7 +198,7 @@ bc_effect_table <- function(model, ...) {
 #' @return A tibble with columns: contrast, estimate, lower, upper, formatted.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_pairwise_contrasts(model)
 #' }
 #' @family effects

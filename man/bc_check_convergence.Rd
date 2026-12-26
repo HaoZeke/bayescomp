@@ -30,7 +30,7 @@ returns a structured summary with pass/fail flags.
 }
 \examples{
 \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 bc_check_convergence(model)
 }
 }

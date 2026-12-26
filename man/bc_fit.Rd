@@ -90,6 +90,6 @@ uses weakly informative priors by default.
 \examples{
 \donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
-model <- bc_fit(data, response = "count")
+model <- bc_fit(data, response = "count", cores = 2)
 }
 }

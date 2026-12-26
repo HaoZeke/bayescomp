@@ -24,7 +24,7 @@
 #'   }
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_check_convergence(model)
 #' }
 #' @family diagnostics
@@ -97,7 +97,7 @@ bc_check_convergence <- function(model, max_rhat = 1.01, min_ess = 400) {
 #' @return A `loo` object with attached summary.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' loo_result <- bc_loo(model)
 #' }
 #' @family diagnostics
@@ -139,7 +139,7 @@ bc_loo <- function(model, reloo = TRUE) {
 #' @return A named list of ggplot objects.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' plots <- bc_pp_check(model)
 #' }
 #' @family diagnostics
@@ -173,8 +173,8 @@ bc_pp_check <- function(model, group_col = "method", ndraws = 50) {
 #' @examples
 #' \donttest{
 #' data <- bc_simulate_benchmark(n_systems = 20)
-#' m1 <- bc_fit(data, response = "count")
-#' m2 <- bc_fit(data, response = "count", model_shape = TRUE)
+#' m1 <- bc_fit(data, response = "count", cores = 2)
+#' m2 <- bc_fit(data, response = "count", model_shape = TRUE, cores = 2)
 #' bc_loo_compare(m1, m2, model_names = c("fixed_shape", "varying_shape"))
 #' }
 #' @family diagnostics

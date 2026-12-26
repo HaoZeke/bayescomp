@@ -21,7 +21,7 @@ credible intervals are in brackets.
 }
 \examples{
 \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 bc_effect_table(model)
 }
 }

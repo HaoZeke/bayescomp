@@ -35,7 +35,7 @@
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_plot_conditional(model, effects = "method")
 #' }
 #' @export
@@ -165,7 +165,7 @@ bc_plot_conditional <- function(model,
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_plot_pp(model)
 #' }
 #' @export
@@ -188,7 +188,7 @@ bc_plot_pp <- function(model, ndraws = 50, type = "dens_overlay") {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count",
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2,
 #'   model_shape = TRUE)
 #' bc_plot_shape(model)
 #' }
@@ -262,7 +262,7 @@ bc_plot_shape <- function(model, method_col = "method", colors = NULL) {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' loo_result <- bc_loo(model)
 #' bc_plot_loo_pit(model, loo_result, y = model$data$count)
 #' }
@@ -289,7 +289,7 @@ bc_plot_loo_pit <- function(model, loo_result, y) {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_plot_forest(model)
 #' }
 #' @export
@@ -331,7 +331,7 @@ bc_plot_forest <- function(model, method_col = "method", colors = NULL) {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' contrasts <- bc_pairwise_contrasts(model)
 #' bc_plot_contrasts(contrasts)
 #' }
@@ -376,7 +376,7 @@ bc_plot_contrasts <- function(contrasts, colors = NULL) {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' loo_result <- bc_loo(model)
 #' bc_plot_pareto_k(loo_result)
 #' }
@@ -441,7 +441,7 @@ bc_plot_pareto_k <- function(loo_result, label_threshold = 0.7) {
 #' @return A ggplot object.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_plot_trace(model)
 #' }
 #' @export
@@ -474,7 +474,7 @@ bc_plot_trace <- function(model, pars = NULL) {
 #'   as a side effect.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_dharma_check(model)
 #' }
 #' @export

@@ -39,7 +39,7 @@ same benchmark data. Only fits models for responses that exist in the data.
 \examples{
 \donttest{
 data <- bc_simulate_benchmark(n_systems = 20)
-models <- bc_fit_suite(data, count_col = "count",
+models <- bc_fit_suite(data, count_col = "count", cores = 2,
   time_col = NULL, success_col = NULL)
 }
 }

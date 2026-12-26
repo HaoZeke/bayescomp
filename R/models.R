@@ -46,7 +46,7 @@
 #' @examples
 #' \donttest{
 #' data <- bc_simulate_benchmark(n_systems = 20)
-#' model <- bc_fit(data, response = "count")
+#' model <- bc_fit(data, response = "count", cores = 2)
 #' }
 #' @family fitting
 #' @export
@@ -193,7 +193,7 @@ bc_fit <- function(data,
 #' \donttest{
 #' data <- bc_simulate_benchmark(n_systems = 20)
 #' formula <- brms::bf(count ~ method + (1 | system_id))
-#' model <- bc_fit_design(data, formula = formula)
+#' model <- bc_fit_design(data, formula = formula, cores = 2)
 #' }
 #' @family fitting
 #' @export
@@ -408,7 +408,7 @@ bc_fit_design <- function(data,
 #' @examples
 #' \donttest{
 #' data <- bc_simulate_benchmark(n_systems = 20)
-#' models <- bc_fit_suite(data, count_col = "count",
+#' models <- bc_fit_suite(data, count_col = "count", cores = 2,
 #'   time_col = NULL, success_col = NULL)
 #' }
 #' @family fitting

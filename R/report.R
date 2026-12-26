@@ -17,7 +17,7 @@
 #'   loo_result. Prints a formatted report as a side effect.
 #' @examples
 #' \donttest{
-#' model <- bc_fit(bc_simulate_benchmark(), response = "count")
+#' model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #' bc_report(model)
 #' }
 #' @family diagnostics

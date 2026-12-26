@@ -58,7 +58,7 @@ arXiv:2510.21368, Section 6.4.1).
 }
 \examples{
 \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 bc_plot_conditional(model, effects = "method")
 }
 }

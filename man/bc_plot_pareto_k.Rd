@@ -22,7 +22,7 @@ diagnostic framework in Vehtari, Gelman, and Gabry (2017).
 }
 \examples{
 \donttest{
-model <- bc_fit(bc_simulate_benchmark(), response = "count")
+model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 loo_result <- bc_loo(model)
 bc_plot_pareto_k(loo_result)
 }
