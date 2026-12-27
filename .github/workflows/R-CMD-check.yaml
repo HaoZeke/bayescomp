@@ -47,6 +47,17 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
+      - name: Keep the Stan compiler within the Linux runner memory budget
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          # Keep R's optimization flags and omit debug symbols in the C++17
+          # translation units generated for the Stan examples.
+          makevars="$RUNNER_TEMP/Makevars"
+          printf '%s\n' 'CXX17FLAGS += -g0' > "$makevars"
+          echo "R_MAKEVARS_USER=$makevars" >> "$GITHUB_ENV"
+          R_MAKEVARS_USER="$makevars" R CMD config CXX17FLAGS
+
       - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
           upload-snapshots: true
