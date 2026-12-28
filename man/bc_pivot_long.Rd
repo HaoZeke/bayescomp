@@ -50,12 +50,16 @@ Converts wide-format benchmark data (one row per system) to long format
 by their suffixes and pivoted into a single \code{method} column.
 }
 \examples{
-\dontrun{
-raw <- bc_read_benchmark("bench.csv", format = "wide",
-  method_suffixes = c("A", "B"))
-long <- bc_pivot_long(raw, method_pattern = "_(A|B)$",
-  method_levels = c("A", "B"))
-}
+path <- system.file("extdata", "baker_bench.csv", package = "bayescomp",
+                    mustWork = TRUE)
+raw <- bc_read_benchmark(path, method_suffixes = c("CINEB", "MMF"),
+                         success_col = "Term")
+long <- bc_pivot_long(raw, method_pattern = "_(CINEB|MMF)$",
+                      method_levels = c("CINEB", "MMF"))
+# Each of the 24 systems has one observation per method.
+stopifnot(nrow(long) == 48L, all(table(long$system_id, long$method) == 1L),
+          all(long$success))
+long[long$system_id == "01_hcn", c("method", "count", "success")]
 }
 \seealso{
 Other data-prep:

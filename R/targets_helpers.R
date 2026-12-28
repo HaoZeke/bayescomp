@@ -1,15 +1,8 @@
 #' Create a targets-compatible benchmark analysis pipeline
 #'
-#' Returns a list of target objects that implement the full bayescomp
-#' workflow: read data, pivot, fit model, run diagnostics, extract effects,
-#' and generate plots.
-#'
-#' This is designed to be called inside `_targets.R` as:
-#' ```r
-#' library(targets)
-#' library(bayescomp)
-#' bc_tar_pipeline("inst/extdata/baker_bench.csv", ...)
-#' ```
+#' Define the analysis in `_targets.R` with both targets and bayescomp
+#' attached. Inspect the commands with `targets::tar_manifest()`. Fitting
+#' starts when you run `targets::tar_make()`.
 #'
 #' @srrstats {G5.10} bc_tar_pipeline supports reproducible pipelines
 #' @srrstats {G5.12} test-recovery.R documents skip conditions and runtime.
@@ -28,16 +21,19 @@
 #' @param success_col Success/termination column prefix (optional).
 #' @param spline_by_method Covariate for method-varying spline (optional).
 #' @param model_shape Model dispersion by method?
-#' @param output_dir Directory for output figures.
-#' @param model_file Cache path for fitted model.
-#' @param ... Additional arguments passed to [bc_fit()].
-#' @return A list of `tar_target` objects, or `NULL` if targets is not
-#'   available.
+#' @param output_dir Unused. The pipeline creates no figure files.
+#' @param model_file Cache path for the fitted model.
+#' @param ... Unused. Use [bc_fit()] directly for additional fit arguments.
+#' @return A list of seven targets for the raw and long tables, model fit,
+#'   convergence check, leave-one-out analysis, effect summary and effect
+#'   table. Requires the targets package.
 #' @examples
-#' \dontrun{
-#' library(targets)
-#' bc_tar_pipeline("data/bench.csv",
-#'   method_suffixes = c("A", "B"), response = "count")
+#' if (requireNamespace("targets", quietly = TRUE)) {
+#'   path <- system.file("extdata", "baker_bench.csv", package = "bayescomp",
+#'                       mustWork = TRUE)
+#'   plan <- bc_tar_pipeline(path, method_suffixes = c("CINEB", "MMF"),
+#'                           response = "count", success_col = "Term")
+#'   length(plan)
 #' }
 #' @export
 bc_tar_pipeline <- function(data_path,

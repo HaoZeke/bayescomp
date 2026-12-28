@@ -9,7 +9,16 @@
 #' @srrstats {G1.4a} Internal functions documented with keywords internal
 #'   or noRd.
 #' @name bayescomp_colors
-#' @format Named character vectors.
+#' @format Two named character vectors, each with eight hexadecimal RGB values.
+#' @return `bc_colors` gives a colour by name. `bc_colors_discrete` holds
+#'   the same colours in plotting order, starting with coral and sky.
+#' @examples
+#' bc_colors_discrete[1:2]
+#' # Use method names to keep the legend consistent when the order changes.
+#' method_colors <- stats::setNames(unname(bc_colors[c("coral", "sky")]),
+#'                                   c("CINEB", "MMF"))
+#' method_colors[c("MMF", "CINEB")]
+#' @seealso [bc_plot_conditional()]
 NULL
 
 #' @rdname bayescomp_colors

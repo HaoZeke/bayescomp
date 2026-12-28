@@ -44,33 +44,28 @@ bc_tar_pipeline(
 
 \item{model_shape}{Model dispersion by method?}
 
-\item{output_dir}{Directory for output figures.}
+\item{output_dir}{Unused. The pipeline creates no figure files.}
 
-\item{model_file}{Cache path for fitted model.}
+\item{model_file}{Cache path for the fitted model.}
 
-\item{...}{Additional arguments passed to \code{\link[=bc_fit]{bc_fit()}}.}
+\item{...}{Unused. Use \code{\link[=bc_fit]{bc_fit()}} directly for additional fit arguments.}
 }
 \value{
-A list of \code{tar_target} objects, or \code{NULL} if targets is not
-available.
+A list of seven targets for the raw and long tables, model fit,
+convergence check, leave-one-out analysis, effect summary and effect
+table. Requires the targets package.
 }
 \description{
-Returns a list of target objects that implement the full bayescomp
-workflow: read data, pivot, fit model, run diagnostics, extract effects,
-and generate plots.
-}
-\details{
-This is designed to be called inside \verb{_targets.R} as:
-
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{library(targets)
-library(bayescomp)
-bc_tar_pipeline("inst/extdata/baker_bench.csv", ...)
-}\if{html}{\out{</div>}}
+Define the analysis in \verb{_targets.R} with both targets and bayescomp
+attached. Inspect the commands with \code{targets::tar_manifest()}. Fitting
+starts when you run \code{targets::tar_make()}.
 }
 \examples{
-\dontrun{
-library(targets)
-bc_tar_pipeline("data/bench.csv",
-  method_suffixes = c("A", "B"), response = "count")
+if (requireNamespace("targets", quietly = TRUE)) {
+  path <- system.file("extdata", "baker_bench.csv", package = "bayescomp",
+                      mustWork = TRUE)
+  plan <- bc_tar_pipeline(path, method_suffixes = c("CINEB", "MMF"),
+                          response = "count", success_col = "Term")
+  length(plan)
 }
 }

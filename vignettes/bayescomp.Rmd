@@ -179,13 +179,23 @@ bc_effect_table(fit_count)
 
 ## Step 5. Plot conditional effects
 
-`bc_plot_conditional()` overlays the model's predicted response on the raw
-data, letting you see how well the model captures the pattern across test
-systems.
+Give each method a colour once. The first two entries in
+`bc_colors_discrete` are coral and sky. Choose them by name from
+`bc_colors` and label them with the two method names. If a plot puts MMF
+first, it still gets sky blue.
+
+```{r method-colors}
+method_colors <- stats::setNames(unname(bc_colors[c("coral", "sky")]),
+                                  c("CINEB", "MMF"))
+method_colors[c("MMF", "CINEB")]
+```
+
+`bc_plot_conditional()` draws the predicted counts over the observations.
 
 ```{r plot, eval = FALSE}
 bc_plot_conditional(
   fit_count,
+  colors       = method_colors,
   effects      = "method",
   data         = bench_long,
   response_col = "count",
@@ -222,6 +232,7 @@ RMSD, coloured by method.
 ```{r spline-plot, eval = FALSE}
 bc_plot_conditional(
   fit_spline,
+  colors       = method_colors,
   effects      = "RMSD_Init_Final:method",
   data         = bench_long,
   response_col = "count",
@@ -256,8 +267,14 @@ list(
 )
 ```
 
-Run `targets::tar_make()` to execute the pipeline. Subsequent runs skip
-steps whose inputs have not changed.
+Run `targets::tar_manifest()` to inspect the seven commands before
+fitting. The first two targets, `bench_raw` and `bench_long`, prepare
+the paired observations. Run `targets::tar_make()` for the fit, its
+convergence and leave-one-out checks, and the two effect summaries.
+If you replace the CSV at the same path, invalidate `bench_raw` with
+`targets::tar_invalidate(bench_raw)` before running the pipeline again.
+The read target takes a path string and cannot detect a change in the
+file contents on its own.
 
 ## Related guides
 
