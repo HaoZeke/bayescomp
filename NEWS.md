@@ -1,4 +1,4 @@
-# bayescomp (development version)
+# bayescomp 0.1.0
 
 - Inspect the 24 Baker pairs in the reading and reshaping examples
   with the CSV supplied by the package.
