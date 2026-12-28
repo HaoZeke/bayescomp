@@ -56,5 +56,6 @@ Suggests:
     withr (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
-URL: https://github.com/HaoZeke/bayescomp
+URL: https://haozeke.github.io/bayescomp/,
+    https://github.com/HaoZeke/bayescomp
 BugReports: https://github.com/HaoZeke/bayescomp/issues
