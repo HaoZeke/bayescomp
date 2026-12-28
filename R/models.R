@@ -32,7 +32,9 @@
 #' @param warmup Warmup iterations per chain (default 1000).
 #' @param cores Number of cores for parallel chains (default 4).
 #' @param seed Random seed for reproducibility.
-#' @param backend Stan backend (default `"cmdstanr"`).
+#' @param backend Stan backend. With `NULL`, use `"cmdstanr"` if the package
+#'   is installed, otherwise use `"rstan"`. The cmdstanr backend also
+#'   requires a working CmdStan installation.
 #' @param file Cache file path for the fitted model (optional).
 #' @param cens_col Name of a binary censoring column (0 = observed,
 #'   1 = right-censored). If provided, adds `| cens(cens_col)` to the

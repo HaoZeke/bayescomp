@@ -1,5 +1,19 @@
 #+title: Maintaining the bayescomp guides
 
+* Package overview and release notes
+
+Edit =README.org= and =NEWS.org= in the repository root. Export the
+two files with Pandoc 3.11 and commit the Markdown copies alongside
+their sources. The package site uses the Markdown files.
+
+#+begin_src sh
+for page in README NEWS; do
+  pandoc --sandbox -f org-special_strings -t gfm --wrap=preserve "$page.org" -o "$page.md"
+done
+#+end_src
+
+* Vignettes
+
 The four Org files here supply the package vignettes. R reads the exported
 files in =vignettes/= when it builds the package and the site. Readers who
 install bayescomp need neither Pandoc nor an Org editor to open a vignette.
