@@ -46,7 +46,9 @@ bc_tar_pipeline(
 
 \item{output_dir}{Unused. The pipeline creates no figure files.}
 
-\item{model_file}{Cache path for the fitted model.}
+\item{model_file}{Cache path for the fitted model. Choose a fresh path
+for changed data or model settings. Use \code{NULL} to store the fit only
+in targets.}
 
 \item{...}{Unused. Use \code{\link[=bc_fit]{bc_fit()}} directly for additional fit arguments.}
 }

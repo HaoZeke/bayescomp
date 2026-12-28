@@ -22,7 +22,9 @@
 #' @param spline_by_method Covariate for method-varying spline (optional).
 #' @param model_shape Model dispersion by method?
 #' @param output_dir Unused. The pipeline creates no figure files.
-#' @param model_file Cache path for the fitted model.
+#' @param model_file Cache path for the fitted model. Choose a fresh path
+#'   for changed data or model settings. Use `NULL` to store the fit only
+#'   in targets.
 #' @param ... Unused. Use [bc_fit()] directly for additional fit arguments.
 #' @return A list of seven targets for the raw and long tables, model fit,
 #'   convergence check, leave-one-out analysis, effect summary and effect

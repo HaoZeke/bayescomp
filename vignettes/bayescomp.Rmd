@@ -276,6 +276,20 @@ If you replace the CSV at the same path, invalidate `bench_raw` with
 The read target takes a path string and cannot detect a change in the
 file contents on its own.
 
+The fitted model has a separate cache. By default, brms loads an
+existing file even when the data have changed. Choose a new `model_file`
+for each change to the data, formula or priors. Set `model_file = NULL`
+to let targets alone store the fit.
+
+Check the updated counts before fitting. Run these commands in the R
+console from the directory that contains `_targets.R`.
+
+```{r inspect-pipeline, eval = FALSE}
+targets::tar_make(names = bench_long)
+pairs <- targets::tar_read(bench_long)
+pairs[pairs$system_id == "01_hcn", c("method", "count")]
+```
+
 ## Related guides
 
 For the spline model and its diagnostics, the four-method benchmark and
