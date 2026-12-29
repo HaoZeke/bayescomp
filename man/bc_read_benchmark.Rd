@@ -32,8 +32,9 @@ bc_read_benchmark(
 (optional).}
 }
 \value{
-A tibble. For wide format, columns are standardized but not yet
-pivoted.
+A tibble with the system column converted to a factor. In wide
+format the method suffixes stay on the columns. \code{\link[=bc_pivot_long]{bc_pivot_long()}} uses
+the stored column prefixes to identify counts, timings and outcomes.
 }
 \description{
 Reads a CSV file containing benchmark results for two or more computational
@@ -41,10 +42,12 @@ methods. Supports wide format (one row per system, method-specific columns
 with suffixes) and long format (one row per system-method observation).
 }
 \examples{
-\dontrun{
-raw <- bc_read_benchmark("benchmark.csv", format = "wide",
-  method_suffixes = c("A", "B"), count_col = "Calls")
-}
+path <- system.file("extdata", "baker_bench.csv", package = "bayescomp",
+                    mustWork = TRUE)
+raw <- bc_read_benchmark(path, method_suffixes = c("CINEB", "MMF"),
+                         success_col = "Term")
+# The two counts belong to the same system, 01_hcn.
+raw[1, c("System", "Calls_CINEB", "Calls_MMF")]
 }
 \seealso{
 Other data-prep:

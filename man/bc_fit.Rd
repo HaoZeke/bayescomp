@@ -68,7 +68,9 @@ diagnostics after fitting and reports shape parameter for negbinomial.}
 
 \item{seed}{Random seed for reproducibility.}
 
-\item{backend}{Stan backend (default \code{"cmdstanr"}).}
+\item{backend}{Stan backend. With \code{NULL}, use \code{"cmdstanr"} if the package
+is installed, otherwise use \code{"rstan"}. The cmdstanr backend also
+requires a working CmdStan installation.}
 
 \item{file}{Cache file path for the fitted model (optional).}
 

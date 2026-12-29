@@ -17,6 +17,8 @@
 ^CONTRIBUTING\.md$
 ^\.lychee\.toml$
 ^README\.md$
+^README\.org$
+^NEWS\.org$
 ^_pkgdown\.yml$
 ^pkgdown$
 ^paper\.md$

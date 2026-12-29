@@ -7,7 +7,7 @@
 \alias{bc_colors_discrete}
 \title{bayescomp color palettes}
 \format{
-Named character vectors.
+Two named character vectors, each with eight hexadecimal RGB values.
 
 An object of class \code{character} of length 8.
 
@@ -18,8 +18,22 @@ bc_colors
 
 bc_colors_discrete
 }
+\value{
+\code{bc_colors} gives a colour by name. \code{bc_colors_discrete} holds
+the same colours in plotting order, starting with coral and sky.
+}
 \description{
 Named color palettes for benchmark comparison plots. The \code{bayescomp}
 palette is designed for colorblind accessibility.
+}
+\examples{
+bc_colors_discrete[1:2]
+# Use method names to keep the legend consistent when the order changes.
+method_colors <- stats::setNames(unname(bc_colors[c("coral", "sky")]),
+                                  c("CINEB", "MMF"))
+method_colors[c("MMF", "CINEB")]
+}
+\seealso{
+\code{\link[=bc_plot_conditional]{bc_plot_conditional()}}
 }
 \keyword{datasets}

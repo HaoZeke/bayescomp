@@ -31,13 +31,16 @@
 #' @param time_col Name or prefix of time column(s) (optional).
 #' @param success_col Name or prefix of success/termination column(s)
 #'   (optional).
-#' @return A tibble. For wide format, columns are standardized but not yet
-#'   pivoted.
+#' @return A tibble with the system column converted to a factor. In wide
+#'   format the method suffixes stay on the columns. [bc_pivot_long()] uses
+#'   the stored column prefixes to identify counts, timings and outcomes.
 #' @examples
-#' \dontrun{
-#' raw <- bc_read_benchmark("benchmark.csv", format = "wide",
-#'   method_suffixes = c("A", "B"), count_col = "Calls")
-#' }
+#' path <- system.file("extdata", "baker_bench.csv", package = "bayescomp",
+#'                     mustWork = TRUE)
+#' raw <- bc_read_benchmark(path, method_suffixes = c("CINEB", "MMF"),
+#'                          success_col = "Term")
+#' # The two counts belong to the same system, 01_hcn.
+#' raw[1, c("System", "Calls_CINEB", "Calls_MMF")]
 #' @family data-prep
 #' @export
 bc_read_benchmark <- function(path,
@@ -114,12 +117,16 @@ bc_read_benchmark <- function(path,
 #' @return A long-format tibble with columns: system_id, method, count, and
 #'   optionally time, success, and censored.
 #' @examples
-#' \dontrun{
-#' raw <- bc_read_benchmark("bench.csv", format = "wide",
-#'   method_suffixes = c("A", "B"))
-#' long <- bc_pivot_long(raw, method_pattern = "_(A|B)$",
-#'   method_levels = c("A", "B"))
-#' }
+#' path <- system.file("extdata", "baker_bench.csv", package = "bayescomp",
+#'                     mustWork = TRUE)
+#' raw <- bc_read_benchmark(path, method_suffixes = c("CINEB", "MMF"),
+#'                          success_col = "Term")
+#' long <- bc_pivot_long(raw, method_pattern = "_(CINEB|MMF)$",
+#'                       method_levels = c("CINEB", "MMF"))
+#' # Each of the 24 systems has one observation per method.
+#' stopifnot(nrow(long) == 48L, all(table(long$system_id, long$method) == 1L),
+#'           all(long$success))
+#' long[long$system_id == "01_hcn", c("method", "count", "success")]
 #' @family data-prep
 #' @export
 bc_pivot_long <- function(data,
