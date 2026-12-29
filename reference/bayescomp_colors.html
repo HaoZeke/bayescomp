@@ -40,6 +40,7 @@ html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
     <li><a class="dropdown-item" href="../articles/model-selection.html">Model Selection and Prior Sensitivity</a></li>
     <li><a class="dropdown-item" href="../articles/neb-case-study.html">NEB Method Comparison</a></li>
   </ul></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/HaoZeke/bayescomp/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -70,11 +71,33 @@ palette is designed for colorblind accessibility.</p>
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>Named character vectors.</p>
+    <p>Two named character vectors, each with eight hexadecimal RGB values.</p>
 <p>An object of class <code>character</code> of length 8.</p>
 <p>An object of class <code>character</code> of length 8.</p>
     </div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p><code>bc_colors</code> gives a colour by name. <code>bc_colors_discrete</code> holds
+the same colours in plotting order, starting with coral and sky.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="bc_plot_conditional.html">bc_plot_conditional()</a></code></p></div>
+    </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">bc_colors_discrete</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     coral       sky </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> "#FF655D" "#1E88E5" </span>
+<span class="r-in"><span><span class="co"># Use method names to keep the legend consistent when the order changes.</span></span></span>
+<span class="r-in"><span><span class="va">method_colors</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">bc_colors</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"coral"</span>, <span class="st">"sky"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                                  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CINEB"</span>, <span class="st">"MMF"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">method_colors</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MMF"</span>, <span class="st">"CINEB"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       MMF     CINEB </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> "#1E88E5" "#FF655D" </span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

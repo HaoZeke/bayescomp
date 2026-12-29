@@ -1,8 +1,10 @@
 # Create a targets-compatible benchmark analysis pipeline
 
-Returns a list of target objects that implement the full bayescomp
-workflow: read data, pivot, fit model, run diagnostics, extract effects,
-and generate plots.
+Define the analysis in `_targets.R` with both targets and bayescomp
+attached. Inspect the commands with
+[`targets::tar_manifest()`](https://docs.ropensci.org/targets/reference/tar_manifest.html).
+Fitting starts when you run
+[`targets::tar_make()`](https://docs.ropensci.org/targets/reference/tar_make.html).
 
 ## Usage
 
@@ -73,35 +75,34 @@ bc_tar_pipeline(
 
 - output_dir:
 
-  Directory for output figures.
+  Unused. The pipeline creates no figure files.
 
 - model_file:
 
-  Cache path for fitted model.
+  Cache path for the fitted model. Choose a fresh path for changed data
+  or model settings. Use `NULL` to store the fit only in targets.
 
 - ...:
 
-  Additional arguments passed to
-  [`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md).
+  Unused. Use
+  [`bc_fit()`](https://haozeke.github.io/bayescomp/reference/bc_fit.md)
+  directly for additional fit arguments.
 
 ## Value
 
-A list of `tar_target` objects, or `NULL` if targets is not available.
-
-## Details
-
-This is designed to be called inside `_targets.R` as:
-
-    library(targets)
-    library(bayescomp)
-    bc_tar_pipeline("inst/extdata/baker_bench.csv", ...)
+A list of seven targets for the raw and long tables, model fit,
+convergence check, leave-one-out analysis, effect summary and effect
+table. Requires the targets package.
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-library(targets)
-bc_tar_pipeline("data/bench.csv",
-  method_suffixes = c("A", "B"), response = "count")
-} # }
+if (requireNamespace("targets", quietly = TRUE)) {
+  path <- system.file("extdata", "baker_bench.csv", package = "bayescomp",
+                      mustWork = TRUE)
+  plan <- bc_tar_pipeline(path, method_suffixes = c("CINEB", "MMF"),
+                          response = "count", success_col = "Term")
+  length(plan)
+}
+#> [1] 7
 ```

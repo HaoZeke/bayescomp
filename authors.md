@@ -12,12 +12,12 @@ Source:
 
 Goswami R (2026). *bayescomp: Bayesian Hierarchical Comparison of
 Computational Method Benchmarks*. R package version 0.1.0,
-<https://github.com/HaoZeke/bayescomp>.
+<https://haozeke.github.io/bayescomp/>.
 
     @Manual{,
       title = {bayescomp: Bayesian Hierarchical Comparison of Computational Method Benchmarks},
       author = {Rohit Goswami},
       year = {2026},
       note = {R package version 0.1.0},
-      url = {https://github.com/HaoZeke/bayescomp},
+      url = {https://haozeke.github.io/bayescomp/},
     }

@@ -38,6 +38,7 @@ html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
     <li><a class="dropdown-item" href="articles/model-selection.html">Model Selection and Prior Sensitivity</a></li>
     <li><a class="dropdown-item" href="articles/neb-case-study.html">NEB Method Comparison</a></li>
   </ul></li>
+<li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/HaoZeke/bayescomp/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -83,7 +84,7 @@ html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
 <h1 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a></h1>
 <p>The package ships with data from the Baker transition-state benchmark (24 molecular systems, CI-NEB vs OCI-NEB). A complete analysis:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/HaoZeke/bayescomp" class="external-link">bayescomp</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://haozeke.github.io/bayescomp/">bayescomp</a></span><span class="op">)</span></span>
 <span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bc_read_benchmark.html">bc_read_benchmark</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"baker_bench.csv"</span>, package <span class="op">=</span> <span class="st">"bayescomp"</span><span class="op">)</span>,</span>
 <span>  format <span class="op">=</span> <span class="st">"wide"</span>, method_suffixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CINEB"</span>, <span class="st">"MMF"</span><span class="op">)</span><span class="op">)</span></span>

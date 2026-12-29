@@ -52,7 +52,11 @@ bc_read_benchmark(
 
 ## Value
 
-A tibble. For wide format, columns are standardized but not yet pivoted.
+A tibble with the system column converted to a factor. In wide format
+the method suffixes stay on the columns.
+[`bc_pivot_long()`](https://haozeke.github.io/bayescomp/reference/bc_pivot_long.md)
+uses the stored column prefixes to identify counts, timings and
+outcomes.
 
 ## See also
 
@@ -64,8 +68,14 @@ Other data-prep:
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-raw <- bc_read_benchmark("benchmark.csv", format = "wide",
-  method_suffixes = c("A", "B"), count_col = "Calls")
-} # }
+path <- system.file("extdata", "baker_bench.csv", package = "bayescomp",
+                    mustWork = TRUE)
+raw <- bc_read_benchmark(path, method_suffixes = c("CINEB", "MMF"),
+                         success_col = "Term")
+# The two counts belong to the same system, 01_hcn.
+raw[1, c("System", "Calls_CINEB", "Calls_MMF")]
+#> # A tibble: 1 × 3
+#>   System Calls_CINEB Calls_MMF
+#>   <fct>        <int>     <int>
+#> 1 01_hcn         754       163
 ```

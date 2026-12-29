@@ -12,6 +12,8 @@ publication-quality effect summaries. Built on 'brms' and 'cmdstanr'.
 
 Useful links:
 
+- <https://haozeke.github.io/bayescomp/>
+
 - <https://github.com/HaoZeke/bayescomp>
 
 - Report bugs at <https://github.com/HaoZeke/bayescomp/issues>

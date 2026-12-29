@@ -196,14 +196,28 @@ bc_effect_table(fit_count)
 
 ## Step 5. Plot conditional effects
 
+Give each method a colour once. The first two entries in
+`bc_colors_discrete` are coral and sky. Choose them by name from
+`bc_colors` and label them with the two method names. If a plot puts MMF
+first, it still gets sky blue.
+
+``` r
+
+method_colors <- stats::setNames(unname(bc_colors[c("coral", "sky")]),
+                                  c("CINEB", "MMF"))
+method_colors[c("MMF", "CINEB")]
+#>       MMF     CINEB 
+#> "#1E88E5" "#FF655D"
+```
+
 [`bc_plot_conditional()`](https://haozeke.github.io/bayescomp/reference/bc_plot_conditional.md)
-overlays the model’s predicted response on the raw data, letting you see
-how well the model captures the pattern across test systems.
+draws the predicted counts over the observations.
 
 ``` r
 
 bc_plot_conditional(
   fit_count,
+  colors       = method_colors,
   effects      = "method",
   data         = bench_long,
   response_col = "count",
@@ -242,6 +256,7 @@ of RMSD, coloured by method.
 
 bc_plot_conditional(
   fit_spline,
+  colors       = method_colors,
   effects      = "RMSD_Init_Final:method",
   data         = bench_long,
   response_col = "count",
@@ -278,9 +293,30 @@ list(
 ```
 
 Run
+[`targets::tar_manifest()`](https://docs.ropensci.org/targets/reference/tar_manifest.html)
+to inspect the seven commands before fitting. The first two targets,
+`bench_raw` and `bench_long`, prepare the paired observations. Run
 [`targets::tar_make()`](https://docs.ropensci.org/targets/reference/tar_make.html)
-to execute the pipeline. Subsequent runs skip steps whose inputs have
-not changed.
+for the fit, its convergence and leave-one-out checks, and the two
+effect summaries. If you replace the CSV at the same path, invalidate
+`bench_raw` with `targets::tar_invalidate(bench_raw)` before running the
+pipeline again. The read target takes a path string and cannot detect a
+change in the file contents on its own.
+
+The fitted model has a separate cache. By default, brms loads an
+existing file even when the data have changed. Choose a new `model_file`
+for each change to the data, formula or priors. Set `model_file = NULL`
+to let targets alone store the fit.
+
+Check the updated counts before fitting. Run these commands in the R
+console from the directory that contains `_targets.R`.
+
+``` r
+
+targets::tar_make(names = bench_long)
+pairs <- targets::tar_read(bench_long)
+pairs[pairs$system_id == "01_hcn", c("method", "count")]
+```
 
 ## Related guides
 
