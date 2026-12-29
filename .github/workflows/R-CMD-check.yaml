@@ -44,7 +44,9 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
-          extra-packages: any::rcmdcheck
+          # Pin RcppEigen 0.3.4.0.2 on Linux until CRAN StanHeaders provides
+          # Holder::packetSegment() for Eigen 5 with AVX (stan-dev/rstan#1204).
+          extra-packages: ${{ runner.os == 'Linux' && 'any::rcmdcheck, RcppEigen@0.3.4.0.2' || 'any::rcmdcheck' }}
           needs: check
 
       - name: Keep the Stan compiler within the Linux runner memory budget
