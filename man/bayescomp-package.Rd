@@ -11,6 +11,7 @@ A targets-integrated workflow for fitting Bayesian hierarchical models to comput
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://haozeke.github.io/bayescomp/}
   \item \url{https://github.com/HaoZeke/bayescomp}
   \item Report bugs at \url{https://github.com/HaoZeke/bayescomp/issues}
 }
