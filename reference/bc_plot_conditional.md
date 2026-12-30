@@ -89,9 +89,7 @@ model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2)
 #> Fitting negbinomial model with 4 chains x 4000 iterations...
 #> Compiling Stan program...
 #> Start sampling
-#> in 1:  Elapsed Time: 0.326 seconds (Warm-up)
-#> Chain 1:                0.64 seconds (Sampling)
-#> Chain 1:                0.966 seconds (Total)
+#> :                1.007 seconds (Total)
 #> Chain 1: 
 #> ✔ All convergence diagnostics passed (Rhat <= 1.01, ESS >= 400).
 #> ℹ NB shape: 48 [21.3, 100.4] -- high overdispersion

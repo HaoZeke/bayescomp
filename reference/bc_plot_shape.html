@@ -99,7 +99,7 @@ density of the shape parameter for each method level.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Variance = <span style="color: #0000BB;">50718.7</span>, mean = <span style="color: #0000BB;">425</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Fitting negbinomial model with 4 chains x 4000 iterations...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Compiling Stan program...</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in compileCode(f, code, language = language, verbose = verbose):</span> me/runner/work/_temp/Library/StanHeaders/include/src/stan/mcmc/hmc/hamiltonians/dense_e_metric.hpp:22:52:   required from ‘double stan::mcmc::dense_e_metric&lt;Model, BaseRNG&gt;::T(stan::mcmc::dense_e_point&amp;) [with Model = model1ab3eaec51c__namespace::model1ab3eaec51c_; BaseRNG = boost::random::mixmax_engine&lt;17, 36, 0&gt;]’</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in compileCode(f, code, language = language, verbose = verbose):</span> e/runner/work/_temp/Library/StanHeaders/include/src/stan/mcmc/hmc/hamiltonians/dense_e_metric.hpp:22:52:   required from ‘double stan::mcmc::dense_e_metric&lt;Model, BaseRNG&gt;::T(stan::mcmc::dense_e_point&amp;) [with Model = model197e21c8eeb0__namespace::model197e21c8eeb0_; BaseRNG = boost::random::mixmax_engine&lt;17, 36, 0&gt;]’</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span>    22 |     return 0.5 * z.p.transpose() * z.inv_e_metric_ * z.p;</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span>       |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> /home/runner/work/_temp/Library/StanHeaders/include/src/stan/mcmc/hmc/hamiltonians/dense_e_metric.hpp:21:10:   required from here</span>
@@ -108,7 +108,7 @@ density of the shape parameter for each method level.</p>
 <span class="r-err co"><span class="r-pr">#&gt;</span> /home/runner/work/_temp/Library/RcppEigen/include/Eigen/src/Core/DenseCoeffsBase.h:62:7: warning: ignoring attributes on template argument ‘Eigen::internal::packet_traits&lt;double&gt;::type’ {aka ‘__m256d’} [-Wignored-attributes]</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span>    62 |       PacketReturnType;</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span>       |       ^~~~~~~~~~~~~~~~</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> make: *** [/opt/R/4.6.2/lib/R/etc/Makeconf:199: file1ab36633ade2.o] Error 1</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> make: *** [/opt/R/4.6.2/lib/R/etc/Makeconf:199: file197ed7f683e.o] Error 1</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in sink(type = "output"):</span> invalid connection</span>
 <span class="r-in"><span><span class="fu">bc_plot_shape</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'model' not found</span>

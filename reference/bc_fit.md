@@ -156,22 +156,12 @@ model <- bc_fit(data, response = "count", cores = 2)
 #> Compiling Stan program...
 #> Start sampling
 #> tion: 3400 / 4000 [ 85%]  (Sampling)
-#> Chain 1: Iteration: 2600 / 4000 [ 65%]  (Sampling)
-#> Chain 2: Iteration: 3800 / 4000 [ 95%]  (Sampling)
-#> Chain 2: Iteration: 4000 / 4000 [100%]  (Sampling)
-#> Chain 1: Iteration: 3000 / 4000 [ 75%]  (Sampling)
-#> Chain 2: 
-#> Chain 2:  Elapsed Time: 0.225 seconds (Warm-up)
-#> Chain 2:                0.482 seconds (Sampling)
-#> Chain 2:                0.707 seconds (Total)
-#> Chain 2: 
-#> Chain 1: Iteration: 3400 / 4000 [ 85%]  (Sampling)
 #> Chain 1: Iteration: 3800 / 4000 [ 95%]  (Sampling)
 #> Chain 1: Iteration: 4000 / 4000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 0.329 seconds (Warm-up)
-#> Chain 1:                0.637 seconds (Sampling)
-#> Chain 1:                0.966 seconds (Total)
+#> Chain 1:  Elapsed Time: 0.345 seconds (Warm-up)
+#> Chain 1:                0.669 seconds (Sampling)
+#> Chain 1:                1.014 seconds (Total)
 #> Chain 1: 
 #> ✔ All convergence diagnostics passed (Rhat <= 1.01, ESS >= 400).
 #> ℹ NB shape: 48 [21.3, 100.4] -- high overdispersion
