@@ -1,23 +1,51 @@
 on:
-  push:
+  workflow_run:
+    workflows: ["R-CMD-check"]
+    types: [completed]
     branches: [main, master, develop]
   pull_request:
     branches: [main, master, develop]
+  workflow_dispatch:
 
 name: pkgcheck
 
 concurrency:
-  group: pkgcheck-${{ github.ref }}
+  group: pkgcheck-${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref }}
   cancel-in-progress: true
 
 permissions: read-all
 
 jobs:
   pkgcheck:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
+      - name: Wait for test-coverage on this commit
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          for _ in $(seq 1 18); do
+            pending=$(gh api "repos/${REPO}/actions/runs?head_sha=${HEAD_SHA}&event=push" \
+              --jq '[.workflow_runs[] | select(.name == "test-coverage" and .status != "completed")] | length' || echo 1)
+            if [ "${pending:-0}" -eq 0 ]; then
+              break
+            fi
+            sleep 10
+          done
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
+          fetch-depth: 0
 
       - uses: ropensci-review-tools/pkgcheck-action@c7b1a9a3f40843251bd01c9cf4190d26d1f060a3 # main
         with:
+          ref: ''
           post-to-issue: false
