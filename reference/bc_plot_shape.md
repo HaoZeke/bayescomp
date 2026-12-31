@@ -39,7 +39,7 @@ model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2,
 #> ℹ Variance = 50718.7, mean = 425.
 #> Fitting negbinomial model with 4 chains x 4000 iterations...
 #> Compiling Stan program...
-#> Error in compileCode(f, code, language = language, verbose = verbose): e/runner/work/_temp/Library/StanHeaders/include/src/stan/mcmc/hmc/hamiltonians/dense_e_metric.hpp:22:52:   required from ‘double stan::mcmc::dense_e_metric<Model, BaseRNG>::T(stan::mcmc::dense_e_point&) [with Model = model197e21c8eeb0__namespace::model197e21c8eeb0_; BaseRNG = boost::random::mixmax_engine<17, 36, 0>]’
+#> Error in compileCode(f, code, language = language, verbose = verbose): e/runner/work/_temp/Library/StanHeaders/include/src/stan/mcmc/hmc/hamiltonians/dense_e_metric.hpp:22:52:   required from ‘double stan::mcmc::dense_e_metric<Model, BaseRNG>::T(stan::mcmc::dense_e_point&) [with Model = model19c86aa91dc5__namespace::model19c86aa91dc5_; BaseRNG = boost::random::mixmax_engine<17, 36, 0>]’
 #>    22 |     return 0.5 * z.p.transpose() * z.inv_e_metric_ * z.p;
 #>       |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
 #> /home/runner/work/_temp/Library/StanHeaders/include/src/stan/mcmc/hmc/hamiltonians/dense_e_metric.hpp:21:10:   required from here
@@ -48,7 +48,7 @@ model <- bc_fit(bc_simulate_benchmark(), response = "count", cores = 2,
 #> /home/runner/work/_temp/Library/RcppEigen/include/Eigen/src/Core/DenseCoeffsBase.h:62:7: warning: ignoring attributes on template argument ‘Eigen::internal::packet_traits<double>::type’ {aka ‘__m256d’} [-Wignored-attributes]
 #>    62 |       PacketReturnType;
 #>       |       ^~~~~~~~~~~~~~~~
-#> make: *** [/opt/R/4.6.2/lib/R/etc/Makeconf:199: file197ed7f683e.o] Error 1
+#> make: *** [/opt/R/4.6.2/lib/R/etc/Makeconf:199: file19c873da190.o] Error 1
 #> Error in sink(type = "output"): invalid connection
 bc_plot_shape(model)
 #> Error: object 'model' not found
