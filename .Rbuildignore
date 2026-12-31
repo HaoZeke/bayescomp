@@ -25,3 +25,6 @@
 ^paper\.bib$
 ^scripts$
 ^org$
+^CHANGELOG\.md$
+^\.editorconfig$
+^cog\.toml$
