@@ -1,7 +1,17 @@
 url: https://haozeke.github.io/bayescomp/
 
+home:
+  title: Bayesian Hierarchical Comparison of Computational Method Benchmarks
+  description: Fit Bayesian hierarchical models to computational method benchmarks in R with brms, cmdstanr, LOO-CV diagnostics, and targets pipelines.
+
 template:
   bootstrap: 5
+  opengraph:
+    image:
+      src: og-card.png
+      alt: "bayescomp: Bayesian hierarchical comparison of computational method benchmarks"
+    twitter:
+      card: summary_large_image
   includes:
     in_header: |
       <script defer src="https://antics-api.turtletech.us/antics.js" data-token="5ade7d76d9a14f31b27cd6f82a709570" data-errors="true"></script>
