@@ -11,6 +11,7 @@ template:
       src: og-card.png
       alt: "bayescomp: Bayesian hierarchical comparison of computational method benchmarks"
     twitter:
+      creator: "@rg0swami"
       card: summary_large_image
   includes:
     in_header: |
