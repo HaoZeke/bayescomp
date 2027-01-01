@@ -10,14 +10,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/HaoZeke/bayescomp/blob/main/DESCRIPTION)
 
-Goswami R (2026). *bayescomp: Bayesian Hierarchical Comparison of
+Goswami R (2027). *bayescomp: Bayesian Hierarchical Comparison of
 Computational Method Benchmarks*. R package version 0.1.0,
 <https://haozeke.github.io/bayescomp/>.
 
     @Manual{,
       title = {bayescomp: Bayesian Hierarchical Comparison of Computational Method Benchmarks},
       author = {Rohit Goswami},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.1.0},
       url = {https://haozeke.github.io/bayescomp/},
     }
