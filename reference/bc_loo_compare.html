@@ -108,7 +108,7 @@ uses the argument names or <code>"model_1"</code>, <code>"model_2"</code>, etc.<
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Fitting negbinomial model with 4 chains x 4000 iterations...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Compiling Stan program...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Start sampling</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> :                1.639 seconds (Total)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:                1.009 seconds (Total)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Chain 1: </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> All convergence diagnostics passed (Rhat &lt;= 1.01, ESS &gt;= 400).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> NB shape: <span style="color: #0000BB;">48</span> [21.3, 100.4] -- high overdispersion</span>
@@ -119,7 +119,7 @@ uses the argument names or <code>"model_1"</code>, <code>"model_2"</code>, etc.<
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Variance = <span style="color: #0000BB;">50718.7</span>, mean = <span style="color: #0000BB;">425</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Fitting negbinomial model with 4 chains x 4000 iterations...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Compiling Stan program...</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in compileCode(f, code, language = language, verbose = verbose):</span> e/runner/work/_temp/Library/StanHeaders/include/src/stan/mcmc/hmc/hamiltonians/dense_e_metric.hpp:22:52:   required from ‘double stan::mcmc::dense_e_metric&lt;Model, BaseRNG&gt;::T(stan::mcmc::dense_e_point&amp;) [with Model = model1b905a36c0d9__namespace::model1b905a36c0d9_; BaseRNG = boost::random::mixmax_engine&lt;17, 36, 0&gt;]’</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in compileCode(f, code, language = language, verbose = verbose):</span> /runner/work/_temp/Library/StanHeaders/include/src/stan/mcmc/hmc/hamiltonians/dense_e_metric.hpp:22:52:   required from ‘double stan::mcmc::dense_e_metric&lt;Model, BaseRNG&gt;::T(stan::mcmc::dense_e_point&amp;) [with Model = model19ab73ad8377__namespace::model19ab73ad8377_; BaseRNG = boost::random::mixmax_engine&lt;17, 36, 0&gt;]’</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span>    22 |     return 0.5 * z.p.transpose() * z.inv_e_metric_ * z.p;</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span>       |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> /home/runner/work/_temp/Library/StanHeaders/include/src/stan/mcmc/hmc/hamiltonians/dense_e_metric.hpp:21:10:   required from here</span>
@@ -128,7 +128,7 @@ uses the argument names or <code>"model_1"</code>, <code>"model_2"</code>, etc.<
 <span class="r-err co"><span class="r-pr">#&gt;</span> /home/runner/work/_temp/Library/RcppEigen/include/Eigen/src/Core/DenseCoeffsBase.h:62:7: warning: ignoring attributes on template argument ‘Eigen::internal::packet_traits&lt;double&gt;::type’ {aka ‘__m256d’} [-Wignored-attributes]</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span>    62 |       PacketReturnType;</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span>       |       ^~~~~~~~~~~~~~~~</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> make: *** [/opt/R/4.6.2/lib/R/etc/Makeconf:199: file1b90978d9bd.o] Error 1</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> make: *** [/opt/R/4.6.2/lib/R/etc/Makeconf:199: file19ab46158e70.o] Error 1</span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in sink(type = "output"):</span> invalid connection</span>
 <span class="r-in"><span><span class="fu">bc_loo_compare</span><span class="op">(</span><span class="va">m1</span>, <span class="va">m2</span>, model_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fixed_shape"</span>, <span class="st">"varying_shape"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'm2' not found</span>
