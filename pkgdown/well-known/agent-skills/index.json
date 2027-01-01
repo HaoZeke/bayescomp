@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "bayescomp",
+      "type": "skill-md",
+      "description": "Reference guide for bayescomp, an R package for Bayesian hierarchical comparison of computational method benchmarks with brms, cmdstanr, LOO-CV diagnostics, and targets pipelines.",
+      "url": "https://haozeke.github.io/bayescomp/.well-known/agent-skills/bayescomp/SKILL.md",
+      "digest": "sha256:2bca7d6c1187503eac7a8c4446a7f3239b16c01a4a35d9162f498023a2f60555"
+    }
+  ]
+}

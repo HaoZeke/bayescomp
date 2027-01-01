@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -61,9 +62,17 @@ def stamp_site(site_dir: Path) -> int:
     return count
 
 
+def publish_well_known(site_dir: Path) -> None:
+    src = Path(__file__).resolve().parents[1] / "pkgdown" / "well-known"
+    if src.is_dir():
+        shutil.copytree(src, site_dir / ".well-known", dirs_exist_ok=True)
+    (site_dir / ".nojekyll").touch()
+
+
 def main() -> None:
     site = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("docs")
     stamped = stamp_site(site)
+    publish_well_known(site)
     print(f"Stamped SEO tags on {stamped} pkgdown HTML pages")
 
 

@@ -15,6 +15,9 @@ template:
       card: summary_large_image
   includes:
     in_header: |
+      <meta name="color-scheme" content="light dark">
+      <link rel="service-doc" href="https://haozeke.github.io/bayescomp/llms.txt" type="text/markdown">
+      <script defer src="https://haozeke.github.io/bayescomp/webmcp.js"></script>
       <script defer src="https://antics-api.turtletech.us/antics.js" data-token="5ade7d76d9a14f31b27cd6f82a709570" data-errors="true"></script>
       <script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
       <style>
